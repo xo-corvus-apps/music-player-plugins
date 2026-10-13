@@ -1,0 +1,75 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+
+if "%XA_SYSROOT%"=="" set XA_SYSROOT=C:/msys64/mingw64
+set MAKE=%XA_SYSROOT%/bin/mingw32-make.exe
+set CONFIG=debug
+set RUN=
+
+:args
+if "%~1"=="" goto build
+if "%~1"=="debug" set CONFIG=debug
+if "%~1"=="release" set CONFIG=release
+if "%~1"=="test" set CONFIG=test& set RUN=tests
+if "%~1"=="test-release" set CONFIG=test-release& set RUN=tests
+if "%~1"=="index" set RUN=index
+if "%~1"=="check" set RUN=check
+if "%~1"=="clean" goto clean
+if "%~1"=="format" goto lint
+if "%~1"=="format-check" goto lint
+shift
+goto args
+
+:build
+"%MAKE%" --no-print-directory -C src PLATFORM=win32 CONFIG=%CONFIG% XA_SYSROOT=%XA_SYSROOT%
+if errorlevel 1 exit /b 1
+if "%RUN%"=="tests" goto tests
+if "%RUN%"=="index" goto index
+if "%RUN%"=="check" goto check
+exit /b 0
+
+:tests
+out\win32-%CONFIG%\tests.exe %XA_TEST_ARGS%
+exit /b %errorlevel%
+
+:index
+rem The index names the commit the files are at, so they have to be at it:
+rem nothing changed, nothing new, and nothing git ignores, which would be in
+rem the index and not in the commit.
+for /f %%i in ('git status --porcelain --untracked-files=all --ignored -- entries') do (
+    echo entries has changes, files that aren't committed, or files git ignores
+    exit /b 1
+)
+call :sequence
+if errorlevel 1 exit /b 1
+out\win32-%CONFIG%\catalog-index.exe --sequence %SEQ%
+exit /b %errorlevel%
+
+:check
+call :sequence
+if errorlevel 1 exit /b 1
+out\win32-%CONFIG%\catalog-index.exe --check --sequence %SEQ%
+exit /b %errorlevel%
+
+rem The sequence number the next index gets: one above the one in HEAD, so a
+rem working copy that isn't committed yet doesn't count.
+:sequence
+set SEQ=1
+git cat-file -e HEAD:index.txt 2>nul
+if errorlevel 1 exit /b 0
+set SEQ=
+for /f "tokens=2" %%s in ('git show HEAD:index.txt ^| findstr /b /c:"sequence "') do if not defined SEQ set /a SEQ=%%s+1
+if not defined SEQ (
+    echo HEAD:index.txt has no sequence number
+    exit /b 1
+)
+exit /b 0
+
+:clean
+if exist out rmdir /s /q out
+exit /b 0
+
+:lint
+"%MAKE%" --no-print-directory -C src PLATFORM=win32 XA_SYSROOT=%XA_SYSROOT% %~1
+exit /b %errorlevel%

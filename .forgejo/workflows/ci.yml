@@ -1,0 +1,99 @@
+on:
+  push:
+  workflow_dispatch:
+
+# The index tool is built on ../xo-app and checks entries with ../paradise's
+# skin-check and the ids in ../paradise-skins, so each job checks all four
+# out side by side: paradise-plugins at the pushed commit, the others at the
+# head of main. The images are paradise's.
+jobs:
+  linux:
+    name: linux, tests and entries
+    runs-on: linux
+    timeout-minutes: 30
+    container:
+      # xo-app's CI image, built by xo-app's .forgejo/ci-image/build.sh.
+      image: git.xo.codes/xo-apps/ci-linux@sha256:5d373aff83ffbaf6f7a64987914d17f681a8d600711bc7c4e52b9c0cab175126
+      credentials:
+        username: ${{ secrets.CI_REGISTRY_USER }}
+        password: ${{ secrets.CI_REGISTRY_TOKEN }}
+    steps:
+      - name: Show the compiler
+        run: clang --version | head -1
+
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SERVER="${{ github.server_url }}"
+          AUTH_URL="https://x-access-token:${TOKEN}@${SERVER#https://}"
+          git init -q paradise-plugins
+          git -C paradise-plugins remote add origin "${AUTH_URL}/${{ github.repository }}.git"
+          git -C paradise-plugins fetch -q --depth 2 origin ${{ github.sha }}
+          git -C paradise-plugins -c advice.detachedHead=false checkout FETCH_HEAD
+          git clone -q --depth 1 "${AUTH_URL}/xo-apps/xo-app.git" xo-app
+          git clone -q --depth 1 "${AUTH_URL}/xo-apps/paradise.git" paradise
+          git clone -q --depth 1 "${AUTH_URL}/xo-apps/paradise-skins.git" paradise-skins
+          git -C xo-app log -1 --format='xo-app %h %s'
+          git -C paradise log -1 --format='paradise %h %s'
+          git -C paradise-skins log -1 --format='paradise-skins %h %s'
+
+      - name: Build
+        run: make --no-print-directory -j"$(nproc)" -C paradise-plugins/src PLATFORM=linux CONFIG=test
+
+      - name: Tests
+        working-directory: paradise-plugins
+        run: out/linux-test/tests
+
+      # clang-format 23, the version the makefile is pinned to.
+      - name: Format
+        if: always()
+        run: make --no-print-directory -C paradise-plugins/src PLATFORM=linux format-check
+
+      # The index tool over the repo, refusing what it refuses, then every
+      # skin and variant entry through paradise's skin-check. When there's
+      # an index.txt, its signature against catalog.pub, and a new one built
+      # again from the entries of its parent commit. Nothing is written.
+      - name: Index and entries
+        if: always()
+        run: bash paradise-plugins/build-linux.bash check
+
+  # Cross-built with llvm-mingw and run under Wine, as paradise's is.
+  windows:
+    name: windows, tests under wine
+    runs-on: linux
+    timeout-minutes: 30
+    container:
+      # xo-app's mingw image, built by xo-app's .forgejo/ci-image/build.sh.
+      image: git.xo.codes/xo-apps/ci-mingw@sha256:0fe429a79226af79515511db217dc9e4ee5eef9853a293821c57c5a1f840a245
+      credentials:
+        username: ${{ secrets.CI_REGISTRY_USER }}
+        password: ${{ secrets.CI_REGISTRY_TOKEN }}
+    steps:
+      - name: Show the compiler
+        run: |
+          clang --version | head -1
+          wine --version
+
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SERVER="${{ github.server_url }}"
+          AUTH_URL="https://x-access-token:${TOKEN}@${SERVER#https://}"
+          git init -q paradise-plugins
+          git -C paradise-plugins remote add origin "${AUTH_URL}/${{ github.repository }}.git"
+          git -C paradise-plugins fetch -q --depth 2 origin ${{ github.sha }}
+          git -C paradise-plugins -c advice.detachedHead=false checkout FETCH_HEAD
+          git clone -q --depth 1 "${AUTH_URL}/xo-apps/xo-app.git" xo-app
+          git clone -q --depth 1 "${AUTH_URL}/xo-apps/paradise.git" paradise
+          git clone -q --depth 1 "${AUTH_URL}/xo-apps/paradise-skins.git" paradise-skins
+          git -C xo-app log -1 --format='xo-app %h %s'
+          git -C paradise-skins log -1 --format='paradise-skins %h %s'
+
+      - name: Build and test
+        run: bash paradise-plugins/build-linux.bash win32 test
+
+      # The tool xo runs on Windows, over the repo.
+      - name: Index
+        run: bash paradise-plugins/build-linux.bash win32 check

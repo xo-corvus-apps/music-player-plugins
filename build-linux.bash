@@ -1,0 +1,250 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+# win32 cross-builds for Windows with llvm-mingw and runs what it built
+# under Wine. It can go anywhere in the arguments.
+platform=linux
+exe=
+for arg in "$@"; do
+    case "$arg" in
+    win32)
+        platform=win32
+        exe=.exe
+        ;;
+    esac
+done
+
+make_cfg()
+{
+    make --no-print-directory -j"$(nproc)" -C src PLATFORM="$platform" \
+        CONFIG="$1"
+}
+
+run_tests()
+{
+    if [ "$platform" = win32 ]; then
+        wine "out/win32-$1/tests.exe" ${XA_TEST_ARGS:-}
+    else
+        TSAN_OPTIONS="suppressions=$PWD/../xo-app/test/tsan.supp ${TSAN_OPTIONS:-}" \
+            "out/linux-$1/tests" ${XA_TEST_ARGS:-}
+    fi
+}
+
+# The programs here are xo-app's, which need a display even with no windows
+# to open: run again on a fresh one when there isn't one.
+need_display()
+{
+    if [ -z "${DISPLAY:-}" ]; then
+        exec xvfb-desktop bash "$PWD/$(basename "$0")" "$@"
+    fi
+}
+
+# A program built here, run the way the platform runs it.
+run_exe()
+{
+    if [ "$platform" = win32 ]; then
+        wine "$@"
+    else
+        "$@"
+    fi
+}
+
+index_tool()
+{
+    run_exe "out/$platform-debug/catalog-index$exe" "$@"
+}
+
+# The sequence number the next index gets: one above the one in HEAD, so the
+# working copy of an index that isn't committed yet doesn't count and
+# running this twice gives the same number.
+next_sequence()
+{
+    local prev
+    if ! git cat-file -e HEAD:index.txt 2> /dev/null; then
+        echo 1
+        return 0
+    fi
+    prev=$(git show HEAD:index.txt |
+        sed -n 's/^sequence \([0-9][0-9]*\).*/\1/p' | head -n 1)
+    if [ -z "$prev" ]; then
+        echo "HEAD:index.txt has no sequence number" >&2
+        return 1
+    fi
+    echo $((prev + 1))
+}
+
+# Every skin and variant through paradise's skin-check. The tool says what
+# the entries are, so one it accepts is never skipped here. A variant is
+# checked over its skin, which is one of paradise-skins' or another entry,
+# its files put in the skin's variants/ folder.
+check_entries()
+{
+    local failed=0 dir id kind base tmp f found
+    local skin_check="$PWD/../paradise/out/$platform-debug/skin-check$exe"
+
+    make --no-print-directory -j"$(nproc)" -C ../paradise/src \
+        PLATFORM="$platform" CONFIG=debug \
+        "../out/$platform-debug/skin-check$exe"
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' RETURN
+    index_tool --list | tr -d '\r' > "$tmp/list" || return 1
+    while read -r id kind base <&3; do
+        dir=entries/$id
+        case "$kind" in
+        skin)
+            echo "== $id"
+            run_exe "$skin_check" "$dir" || failed=1
+            ;;
+        variant)
+            echo "== $id"
+            if [ -f "../paradise-skins/$base/skin.txt" ]; then
+                base="../paradise-skins/$base"
+            elif [ -f "entries/$base/skin.txt" ]; then
+                base="entries/$base"
+            else
+                echo "$dir/entry.txt: error: no skin $base to check it over"
+                failed=1
+                continue
+            fi
+            mkdir -p "$tmp/$id"
+            cp -r "$base" "$tmp/$id/skin"
+            mkdir -p "$tmp/$id/skin/variants"
+            (cd "$dir" && tar cf - --exclude=./entry.txt .) |
+                tar xf - -C "$tmp/$id/skin/variants"
+            found=0
+            for f in "$dir"/*.txt; do
+                [ "$(basename "$f")" = entry.txt ] && continue
+                head -n 1 "$f" | grep -q '^paradise_skin' || continue
+                found=1
+                run_exe "$skin_check" "$tmp/$id/skin/variants/$(basename "$f")" ||
+                    failed=1
+            done
+            if [ "$found" = 0 ]; then
+                echo "$dir: error: a variant has a file that starts paradise_skin 1"
+                failed=1
+            fi
+            ;;
+        addon)
+            echo "== $id (an add-on; there's no format to check yet)"
+            ;;
+        *)
+            echo "$dir/entry.txt: error: kind '$kind' isn't one this script checks"
+            failed=1
+            ;;
+        esac
+    done 3< "$tmp/list"
+    return $failed
+}
+
+# index.txt, when there is one, against catalog.pub, and against the entries
+# it was made from. A commit that brings in a new index.txt is checked
+# against the files of its parent, the commit the index names; a commit that
+# leaves it alone, like a merged PR before xo builds the next, has nothing
+# new to check but the signature.
+check_index()
+{
+    local sign="$PWD/../xo-app/out/$platform-debug/tools/sign$exe"
+    local parent tmp seq prev
+
+    if [ ! -f index.txt ]; then
+        echo "no index.txt yet"
+        return 0
+    fi
+    if [ ! -f catalog.pub ] || [ ! -f index.txt.sig ]; then
+        echo "index.txt: error: needs catalog.pub and index.txt.sig beside it"
+        return 1
+    fi
+    run_exe "$sign" verify catalog.pub index.txt || return 1
+    if ! git rev-parse -q --verify HEAD~1 > /dev/null; then
+        echo "no parent commit, so no entries to build index.txt from again"
+        return 0
+    fi
+    if git diff --quiet HEAD~1 HEAD -- index.txt; then
+        echo "index.txt is the parent's"
+        return 0
+    fi
+    parent=$(git rev-parse HEAD~1)
+    seq=$(sed -n 's/^sequence \([0-9][0-9]*\).*/\1/p' index.txt | head -n 1)
+    if git cat-file -e "HEAD~1:index.txt" 2> /dev/null; then
+        prev=$(git show "HEAD~1:index.txt" |
+            sed -n 's/^sequence \([0-9][0-9]*\).*/\1/p' | head -n 1)
+    else
+        prev=0
+    fi
+    if [ "$seq" != "$((prev + 1))" ]; then
+        echo "index.txt: error: sequence $seq doesn't follow the parent's $prev"
+        return 1
+    fi
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' RETURN
+    mkdir "$tmp/repo"
+    { git archive "$parent" entries 2> /dev/null | tar xf - -C "$tmp/repo"; } ||
+        true
+    cp index.txt "$tmp/repo/"
+    index_tool --verify --root "$tmp/repo" --skins "$PWD/../paradise-skins" \
+        --commit "$parent"
+}
+
+config=debug
+for arg in "$@"; do
+    case "$arg" in
+    win32) ;;
+    debug | release | test-release | asan | tsan) config="$arg" ;;
+    test)
+        # No sanitizers for the mingw target, so Windows runs only test.
+        if [ "$platform" = win32 ]; then
+            make_cfg test
+            run_tests test
+            exit 0
+        fi
+        for c in test asan tsan test-release; do
+            echo "== $c"
+            make_cfg "$c"
+            run_tests "$c"
+        done
+        exit 0
+        ;;
+    index)
+        # The index names the commit the files are at, so they have to be at
+        # it: nothing changed, nothing new, and nothing git ignores, which
+        # would be in the index and not in the commit.
+        if [ -n "$(git status --porcelain --untracked-files=all --ignored -- entries)" ]; then
+            echo "entries has changes, files that aren't committed, or files git ignores" >&2
+            exit 1
+        fi
+        need_display "$@"
+        make_cfg debug
+        index_tool --sequence "$(next_sequence)"
+        exit 0
+        ;;
+    check)
+        need_display "$@"
+        make_cfg debug
+        index_tool --check --sequence "$(next_sequence)"
+        # Wine gets the index check alone: skin-check and the signature are for
+        # Linux.
+        if [ "$platform" = linux ]; then
+            check_entries
+            check_index
+        fi
+        exit 0
+        ;;
+    clean)
+        rm -rf out
+        exit 0
+        ;;
+    format | format-check)
+        exec make --no-print-directory -C src PLATFORM=linux "$arg"
+        ;;
+    *)
+        echo "unknown argument: $arg" >&2
+        exit 1
+        ;;
+    esac
+done
+
+make_cfg "$config"
+case "$config" in
+test-release | asan | tsan) run_tests "$config" ;;
+esac

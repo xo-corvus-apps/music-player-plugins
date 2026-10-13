@@ -1,0 +1,8 @@
+-I../../xo-app/src/inc
+-I../src
+-std=c89
+-pedantic
+-Wall
+-Wextra
+-Wno-comment
+-DXA_DEBUG
