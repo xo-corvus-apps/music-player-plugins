@@ -30,8 +30,9 @@ typedef struct index_entry
     const char* name;
     int version;
     const char* author;
-    // The skin a variant or add-on is for; NULL for a skin.
-    const char* for_id;
+    // The skins a variant or add-on is for, their ids with a space between,
+    // as many as entry.txt's for line names; NULL for a skin.
+    const char* for_ids;
     // "major.minor.patch".
     const char* paradise;
     // 0 for an add-on, which has none.
@@ -86,8 +87,8 @@ typedef struct index_listing
 {
     const char* id;
     entry_kind kind;
-    // NULL for a skin.
-    const char* for_id;
+    // The skins it's for, a space between; NULL for a skin.
+    const char* for_ids;
 } index_listing;
 
 // "skin", "variant" or "addon".

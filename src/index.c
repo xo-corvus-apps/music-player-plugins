@@ -260,7 +260,8 @@ xa_bool index_parse_entry(xa_arena* arena, const char* text, xa_usize size,
         {
             return bad(&e, n->line, "unknown line: %s", n->words[0]);
         }
-        if (n->has_block || n->argc != 2)
+        // for names one skin or more.
+        if (n->has_block || (n->argc != 2 && !(f == F_FOR && n->argc > 2)))
         {
             return bad(&e, n->line, "%s wants one value and no block",
                        field_names[f]);
@@ -315,12 +316,32 @@ xa_bool index_parse_entry(xa_arena* arena, const char* text, xa_usize size,
             out->author = w;
             break;
         case F_FOR:
-            if (!index_valid_id(w))
+        {
+            int k;
+            int j;
+
+            for (k = 1; k < n->argc; ++k)
             {
-                return bad(&e, n->line, "for wants a skin's id: %s", w);
+                if (!index_valid_id(n->words[k]))
+                {
+                    return bad(&e, n->line, "for wants skins' ids: %s",
+                               n->words[k]);
+                }
+                for (j = 1; j < k; ++j)
+                {
+                    if (strcmp(n->words[j], n->words[k]) == 0)
+                    {
+                        return bad(&e, n->line, "for names %s twice",
+                                   n->words[k]);
+                    }
+                }
+                out->for_ids = k == 1
+                                   ? n->words[k]
+                                   : xa_str_format(arena, "%s %s", out->for_ids,
+                                                   n->words[k]);
             }
-            out->for_id = w;
             break;
+        }
         case F_PARADISE:
             if (!valid_paradise_version(w))
             {
@@ -815,6 +836,71 @@ static xa_bool has_file(const lister* l, const char* path)
     return XA_FALSE;
 }
 
+// Whether path starts with a folder named for one of the skins in for_ids,
+// which has a space between them.
+static xa_bool in_skin_folder(const char* path, const char* for_ids)
+{
+    const char* slash = strchr(path, '/');
+    xa_usize n = slash != NULL ? (xa_usize)(slash - path) : 0;
+    const char* w = for_ids;
+
+    while (slash != NULL && *w != '\0')
+    {
+        const char* end = strchr(w, ' ');
+        xa_usize len = end != NULL ? (xa_usize)(end - w) : strlen(w);
+
+        if (len == n && strncmp(w, path, n) == 0)
+        {
+            return XA_TRUE;
+        }
+        w = end != NULL ? end + 1 : w + len;
+    }
+    return XA_FALSE;
+}
+
+// A variant's files each go in a folder named for the skin they vary, and
+// every skin it's for has some: what goes in that skin's variants folder.
+static void check_variant_folders(build* b, const lister* l, const char* rel,
+                                  const char* for_ids, xa_bool* ok)
+{
+    const char* w = for_ids;
+    int i;
+
+    for (i = 0; i < l->count; ++i)
+    {
+        if (!in_skin_folder(l->files[i]->path, for_ids))
+        {
+            problem(b, xa_str_format(b->arena, "%s/%s", rel, l->files[i]->path),
+                    0,
+                    "a variant's files go in a folder named for the skin "
+                    "they're for, one of: %s",
+                    for_ids);
+            *ok = XA_FALSE;
+        }
+    }
+    while (*w != '\0')
+    {
+        const char* end = strchr(w, ' ');
+        xa_usize len = end != NULL ? (xa_usize)(end - w) : strlen(w);
+        const char* folder = xa_str_format(b->arena, "%.*s/", (int)len, w);
+        xa_bool has = XA_FALSE;
+
+        for (i = 0; i < l->count && !has; ++i)
+        {
+            has = strncmp(l->files[i]->path, folder, len + 1) == 0;
+        }
+        if (!has)
+        {
+            problem(b, rel, 0,
+                    "for names %.*s, and there's no folder of that "
+                    "name",
+                    (int)len, w);
+            *ok = XA_FALSE;
+        }
+        w = end != NULL ? end + 1 : w + len;
+    }
+}
+
 // One folder of entries/, into rec, and its files' sizes added to *total.
 // Whatever is wrong with it goes to the build as problems.
 static void gather_entry(build* b, const char* id, const dir_item* skins,
@@ -878,6 +964,10 @@ static void gather_entry(build* b, const char* id, const dir_item* skins,
     {
         problem(b, rel, 0, "a skin has a skin.txt");
         l.ok = XA_FALSE;
+    }
+    if (l.ok && rec->meta.kind == ENTRY_VARIANT && rec->meta.for_ids != NULL)
+    {
+        check_variant_folders(b, &l, rel, rec->meta.for_ids, &l.ok);
     }
     if (l.count > 1)
     {
@@ -1070,9 +1160,9 @@ static void write_index(const build* b, const index_result* r,
         xa_strbuf_appendf(s, "\n    version %d\n    author ", e->meta.version);
         quoted(s, e->meta.author);
         xa_strbuf_append(s, "\n");
-        if (e->meta.for_id != NULL)
+        if (e->meta.for_ids != NULL)
         {
-            xa_strbuf_appendf(s, "    for %s\n", e->meta.for_id);
+            xa_strbuf_appendf(s, "    for %s\n", e->meta.for_ids);
         }
         xa_strbuf_appendf(s, "    paradise %s\n", e->meta.paradise);
         if (e->meta.skin_language != 0)
@@ -1300,7 +1390,7 @@ xa_result index_build(xa_context* ctx, xa_arena* arena,
         {
             list[i].id = recs[i].id;
             list[i].kind = recs[i].meta.kind;
-            list[i].for_id = recs[i].meta.for_id;
+            list[i].for_ids = recs[i].meta.for_ids;
         }
         out->listing = list;
     }

@@ -10,10 +10,9 @@
 // optional { block } of statements after the words. '//' starts a comment
 // where a word could start. Inside a string only \" and \\ escape.
 //
-// This is the same grammar as the tree reader inside paradise's
-// skin_parse.c, which is static there and tied to the skin parser, so it
-// is written again here. When paradise gives that reader a header of its
-// own, this file goes and this repo calls that.
+// This is the same grammar as paradise's src/lines.c, written again here
+// before paradise had it on its own, and it also refuses control
+// characters. It can go for paradise's.
 
 typedef struct lines_node
 {

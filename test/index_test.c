@@ -140,7 +140,7 @@ static const char* const expect_head = "paradise_index 1\n"
                                        "    for classic\n"
                                        "    paradise 1.2.0\n"
                                        "    skin_language 1\n"
-                                       "    file v.txt 3 " SHA_ABC "\n"
+                                       "    file classic/v.txt 3 " SHA_ABC "\n"
                                        "}\n"
                                        "\n";
 static const char* const expect_skin =
@@ -167,7 +167,7 @@ XA_TEST(the_index_lists_entries_and_files_with_their_hashes)
         "paradise_entry 1\nkind variant\nname \"Dark \\\"Night\\\" \\\\\"\n"
         "version 2\nauthor \"A. Person\"\nfor classic\nparadise 1.2.0\n"
         "skin_language 1\n");
-    put(xa__t, &f, "entries/aaa-variant/v.txt", "abc");
+    put(xa__t, &f, "entries/aaa-variant/classic/v.txt", "abc");
     build(xa__t, &f, &r, 0);
     XA_CHECK_EQ_INT(r.problem_count, 0);
     XA_REQUIRE(r.text != NULL);
@@ -231,20 +231,20 @@ XA_TEST(the_listing_names_each_entry_by_id)
     put(xa__t, &f, "entries/a-var/entry.txt",
         "paradise_entry 1\nkind variant; name x; version 1; author a\n"
         "for simplex; paradise 1.0.0; skin_language 1\n");
-    put(xa__t, &f, "entries/a-var/v.txt", "x");
+    put(xa__t, &f, "entries/a-var/simplex/v.txt", "x");
     build(xa__t, &f, &r, 0);
     XA_CHECK_EQ_INT(r.problem_count, 0);
     XA_REQUIRE(r.listing != NULL);
     XA_CHECK_EQ_INT(r.entry_count, 3);
     XA_CHECK_EQ_STR(r.listing[0].id, "a-var");
     XA_CHECK_EQ_STR(index_kind_name(r.listing[0].kind), "variant");
-    XA_CHECK_EQ_STR(r.listing[0].for_id, "simplex");
+    XA_CHECK_EQ_STR(r.listing[0].for_ids, "simplex");
     XA_CHECK_EQ_STR(r.listing[1].id, "b-skin");
     XA_CHECK_EQ_STR(index_kind_name(r.listing[1].kind), "skin");
-    XA_CHECK(r.listing[1].for_id == NULL);
+    XA_CHECK(r.listing[1].for_ids == NULL);
     XA_CHECK_EQ_STR(r.listing[2].id, "c-addon");
     XA_CHECK_EQ_STR(index_kind_name(r.listing[2].kind), "addon");
-    XA_CHECK_EQ_STR(r.listing[2].for_id, "classic");
+    XA_CHECK_EQ_STR(r.listing[2].for_ids, "classic");
 
     // None while something is wrong.
     skin(xa__t, &f, "classic");
@@ -350,6 +350,51 @@ XA_TEST(a_broken_previous_index_is_refused)
     build(xa__t, &f, &r, 0);
     XA_CHECK(r.text == NULL);
     XA_CHECK(r.problem_count == 1);
+    xa_arena_destroy(f.arena);
+}
+
+// A variant's files are in a folder for each skin it's for, each with
+// some, and nothing outside them.
+XA_TEST(a_variant_has_a_folder_for_each_skin_it_varies)
+{
+    fx f;
+    index_result r;
+
+    make_fx(xa__t, &f);
+    put(xa__t, &f, "entries/icons/entry.txt",
+        "paradise_entry 1\nkind variant; name x; version 1; author a\n"
+        "for classic simplex; paradise 1.0.0; skin_language 1\n");
+    put(xa__t, &f, "entries/icons/classic/icons.txt", "abc");
+    put(xa__t, &f, "entries/icons/classic/icons/album.png", "");
+    put(xa__t, &f, "entries/icons/simplex/icons.txt", "abc");
+    build(xa__t, &f, &r, 0);
+    XA_CHECK_EQ_INT(r.problem_count, 0);
+    XA_REQUIRE(r.text != NULL);
+    XA_CHECK(strstr(r.text, "    for classic simplex\n") != NULL);
+    XA_CHECK(strstr(r.text, "    file classic/icons/album.png 0 ") != NULL);
+    XA_CHECK(strstr(r.text, "    file simplex/icons.txt 3 ") != NULL);
+    XA_REQUIRE(r.listing != NULL);
+    XA_CHECK_EQ_STR(r.listing[0].for_ids, "classic simplex");
+
+    // A file at the top, and one in a folder for a skin it doesn't name.
+    put(xa__t, &f, "entries/icons/loose.txt", "x");
+    put(xa__t, &f, "entries/icons/bliss/icons.txt", "x");
+    build(xa__t, &f, &r, 0);
+    XA_CHECK(r.text == NULL);
+    XA_CHECK_EQ_INT(r.problem_count, 2);
+    XA_CHECK(says(&r, "entries/icons/loose.txt",
+                  "a folder named for the skin they're for, one of: classic "
+                  "simplex"));
+    XA_CHECK(says(&r, "entries/icons/bliss/icons.txt", "one of: classic"));
+
+    // A skin it names with no folder.
+    put(xa__t, &f, "entries/solo/entry.txt",
+        "paradise_entry 1\nkind variant; name x; version 1; author a\n"
+        "for classic simplex; paradise 1.0.0; skin_language 1\n");
+    put(xa__t, &f, "entries/solo/classic/v.txt", "x");
+    build(xa__t, &f, &r, 0);
+    XA_CHECK(says(&r, "entries/solo",
+                  "for names simplex, and there's no folder of that name"));
     xa_arena_destroy(f.arena);
 }
 
@@ -867,6 +912,7 @@ XA_SUITE(index) = {
     XA_SUITE_TEST(the_sequence_is_one_above_the_previous_index),
     XA_SUITE_TEST(a_given_sequence_wins_over_the_previous_index),
     XA_SUITE_TEST(a_broken_previous_index_is_refused),
+    XA_SUITE_TEST(a_variant_has_a_folder_for_each_skin_it_varies),
     XA_SUITE_TEST(a_shipped_skins_id_is_refused),
     XA_SUITE_TEST(a_font_needs_an_ofl_txt_with_it),
     XA_SUITE_TEST(a_font_is_known_by_its_first_bytes_too),

@@ -28,14 +28,14 @@ kind skin                 // skin, variant or addon
 name "Night Shift"
 version 3                 // a whole number, up by one per change
 author "someone"          // the credit CC BY-SA asks for
-for classic               // variants and add-ons only: the skin they're for
+for classic               // variants and add-ons only: the skins they're for
 paradise 1.2.0            // the oldest paradise it works on
 skin_language 1           // the paradise_skin version it's written in
 ```
 
-All of them once, in any order. `for` is required for a variant and an add-on and refused on a skin. `skin_language` is required for a skin and a variant and refused on an add-on. `paradise` is major.minor.patch with minor and patch under 100. `name` is 80 bytes at most and `author` 120, UTF-8, no control characters. Any other line is refused.
+All of them once, in any order. `for` is required for a variant and an add-on and refused on a skin. It names one skin or more, by id, each once: `for classic classic-mono simplex`. `skin_language` is required for a skin and a variant and refused on an add-on. `paradise` is major.minor.patch with minor and patch under 100. `name` is 80 bytes at most and `author` 120, UTF-8, no control characters. Any other line is refused.
 
-A skin has a `skin.txt`. A variant's files go in `entries/<id>/` and get checked over the skin named by `for` with their files in its `variants/` folder, so a variant is `something.txt` starting with `paradise_skin 1`.
+A skin has a `skin.txt`. A variant's files go in a folder for each skin `for` names, `entries/<id>/<skin>/`, holding what goes in that skin's `variants/` folder, and nothing goes outside them. paradise puts them in `variants/<skin>/` in its data folder, and a file a variant names under `variants/` is looked for there, so `image frame "variants/dusk/frame.png"` is `entries/<id>/<skin>/dusk/frame.png` here. `check` puts each folder in its skin's `variants/` folder and checks every file at its top starting `paradise_skin 1` over that skin, and there has to be one.
 
 ## index.txt
 
@@ -107,5 +107,4 @@ Send an entry as a PR.
 ## Warnings
 
 - An `addon` entry goes in the index, but there is no add-on format yet and paradise lists built-in plugins only.
-- How a variant's own files and images are found from paradise's variants folder isn't settled. `check` puts them in the skin's `variants/` folder to look at them.
-- The line reader in `src/lines.c` is a copy of the one in paradise's skin_parse.c, which isn't exported.
+- The line reader in `src/lines.c` is a copy of paradise's `src/lines.c` that also refuses control characters.

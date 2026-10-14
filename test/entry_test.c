@@ -33,7 +33,7 @@ XA_TEST(a_skin_reads_every_field)
     XA_CHECK_EQ_STR(e.name, "Night Shift");
     XA_CHECK_EQ_INT(e.version, 3);
     XA_CHECK_EQ_STR(e.author, "someone");
-    XA_CHECK(e.for_id == NULL);
+    XA_CHECK(e.for_ids == NULL);
     XA_CHECK_EQ_STR(e.paradise, "1.2.0");
     XA_CHECK_EQ_INT(e.skin_language, 1);
     xa_scratch_end(XA_CTX, m);
@@ -57,9 +57,26 @@ XA_TEST(comments_order_and_semicolons_are_free)
     XA_CHECK(e.kind == ENTRY_VARIANT);
     XA_CHECK_EQ_STR(e.name, "Café");
     XA_CHECK_EQ_STR(e.author, "Someone");
-    XA_CHECK_EQ_STR(e.for_id, "classic");
+    XA_CHECK_EQ_STR(e.for_ids, "classic");
     XA_CHECK_EQ_INT(e.version, 12);
     XA_CHECK_EQ_INT(e.skin_language, 2);
+    xa_scratch_end(XA_CTX, m);
+}
+
+// A pack can vary several skins: for names each.
+XA_TEST(a_variant_can_be_for_several_skins)
+{
+    xa_scratch_mark m = xa_scratch_begin(XA_CTX);
+    index_entry e;
+    int line;
+    char err[128];
+
+    XA_REQUIRE(parse(xa__t,
+                     HEAD "kind variant\nname x\nversion 1\nauthor y\n"
+                          "for classic classic-mono simplex\n"
+                          "paradise 1.0.0\nskin_language 1\n",
+                     &e, &line, err, sizeof(err)));
+    XA_CHECK_EQ_STR(e.for_ids, "classic classic-mono simplex");
     xa_scratch_end(XA_CTX, m);
 }
 
@@ -113,8 +130,11 @@ XA_TEST(malformed_entries_say_what_and_where)
         { HEAD "version -1\n", 2, "version is a whole number from 1: -1" },
         { HEAD "version 99999999999\n", 2,
           "version is a whole number from 1: 99999999999" },
-        { HEAD "for Classic\n", 2, "for wants a skin's id: Classic" },
-        { HEAD "for ../x\n", 2, "for wants a skin's id: ../x" },
+        { HEAD "for Classic\n", 2, "for wants skins' ids: Classic" },
+        { HEAD "for ../x\n", 2, "for wants skins' ids: ../x" },
+        { HEAD "for classic Bliss\n", 2, "for wants skins' ids: Bliss" },
+        { HEAD "for classic simplex classic\n", 2, "for names classic twice" },
+        { HEAD "for\n", 2, "for wants one value and no block" },
         { HEAD "paradise 1.2\n", 2,
           "paradise is major.minor.patch, minor and patch under 100: 1.2" },
         { HEAD "paradise 1.100.0\n", 2,
@@ -253,6 +273,7 @@ XA_TEST(a_previous_index_gives_its_sequence)
 XA_SUITE(entry) = {
     XA_SUITE_TEST(a_skin_reads_every_field),
     XA_SUITE_TEST(comments_order_and_semicolons_are_free),
+    XA_SUITE_TEST(a_variant_can_be_for_several_skins),
     XA_SUITE_TEST(an_addon_has_a_skin_and_no_skin_language),
     XA_SUITE_TEST(malformed_entries_say_what_and_where),
     XA_SUITE_TEST(names_and_credits_have_limits),

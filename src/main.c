@@ -185,7 +185,8 @@ static int run_in(xa_context* ctx, xa_arena* arena)
         {
             printf("%s %s %s\n", res.listing[i].id,
                    index_kind_name(res.listing[i].kind),
-                   res.listing[i].for_id != NULL ? res.listing[i].for_id : "-");
+                   res.listing[i].for_ids != NULL ? res.listing[i].for_ids
+                                                  : "-");
         }
     }
     else if (verify)

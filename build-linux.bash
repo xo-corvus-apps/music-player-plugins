@@ -74,13 +74,45 @@ next_sequence()
     echo $((prev + 1))
 }
 
+# One skin's folder of a variant entry, put in that skin's variants/ folder
+# and checked over it: each file at its top that starts paradise_skin, and
+# one at least. The skin is one of paradise-skins' or another entry.
+check_variant()
+{
+    local id=$1 dir=$2 skin=$3 tmp=$4 base f found=0 bad=0
+
+    if [ -f "../paradise-skins/$skin/skin.txt" ]; then
+        base="../paradise-skins/$skin"
+    elif [ -f "entries/$skin/skin.txt" ]; then
+        base="entries/$skin"
+    else
+        echo "$dir/entry.txt: error: no skin $skin to check it over"
+        return 1
+    fi
+    mkdir -p "$tmp/$id/$skin"
+    cp -r "$base" "$tmp/$id/$skin/skin"
+    mkdir -p "$tmp/$id/$skin/skin/variants"
+    (cd "$dir/$skin" && tar cf - .) | tar xf - -C "$tmp/$id/$skin/skin/variants"
+    for f in "$dir/$skin"/*.txt; do
+        [ -f "$f" ] || continue
+        head -n 1 "$f" | grep -q '^paradise_skin' || continue
+        found=1
+        run_exe "$skin_check" "$tmp/$id/$skin/skin/variants/$(basename "$f")" ||
+            bad=1
+    done
+    if [ "$found" = 0 ]; then
+        echo "$dir/$skin: error: a variant has a file that starts paradise_skin 1"
+        bad=1
+    fi
+    return $bad
+}
+
 # Every skin and variant through paradise's skin-check. The tool says what
 # the entries are, so one it accepts is never skipped here. A variant is
-# checked over its skin, which is one of paradise-skins' or another entry,
-# its files put in the skin's variants/ folder.
+# checked over each skin it's for, as check_variant does.
 check_entries()
 {
-    local failed=0 dir id kind base tmp f found
+    local failed=0 dir id kind base tmp skin
     local skin_check="$PWD/../paradise/out/$platform-debug/skin-check$exe"
 
     make --no-print-directory -j"$(nproc)" -C ../paradise/src \
@@ -98,32 +130,9 @@ check_entries()
             ;;
         variant)
             echo "== $id"
-            if [ -f "../paradise-skins/$base/skin.txt" ]; then
-                base="../paradise-skins/$base"
-            elif [ -f "entries/$base/skin.txt" ]; then
-                base="entries/$base"
-            else
-                echo "$dir/entry.txt: error: no skin $base to check it over"
-                failed=1
-                continue
-            fi
-            mkdir -p "$tmp/$id"
-            cp -r "$base" "$tmp/$id/skin"
-            mkdir -p "$tmp/$id/skin/variants"
-            (cd "$dir" && tar cf - --exclude=./entry.txt .) |
-                tar xf - -C "$tmp/$id/skin/variants"
-            found=0
-            for f in "$dir"/*.txt; do
-                [ "$(basename "$f")" = entry.txt ] && continue
-                head -n 1 "$f" | grep -q '^paradise_skin' || continue
-                found=1
-                run_exe "$skin_check" "$tmp/$id/skin/variants/$(basename "$f")" ||
-                    failed=1
+            for skin in $base; do
+                check_variant "$id" "$dir" "$skin" "$tmp" || failed=1
             done
-            if [ "$found" = 0 ]; then
-                echo "$dir: error: a variant has a file that starts paradise_skin 1"
-                failed=1
-            fi
             ;;
         addon)
             echo "== $id (an add-on; there's no format to check yet)"
