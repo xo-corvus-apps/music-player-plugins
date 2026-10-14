@@ -50,6 +50,8 @@ exit /b %errorlevel%
 call :sequence
 if errorlevel 1 exit /b 1
 out\win32-%CONFIG%\catalog-index.exe --check --sequence %SEQ%
+if errorlevel 1 exit /b 1
+if exist drafts out\win32-%CONFIG%\catalog-index.exe --check --drafts --sequence %SEQ%
 exit /b %errorlevel%
 
 rem The sequence number the next index gets: one above the one in HEAD, so a

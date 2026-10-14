@@ -373,19 +373,13 @@ xa_bool index_parse_entry(xa_arena* arena, const char* text, xa_usize size,
             want = out->kind != ENTRY_SKIN;
             forbid = out->kind == ENTRY_SKIN;
         }
-        else if (f == F_LANGUAGE)
-        {
-            want = out->kind != ENTRY_ADDON;
-            forbid = out->kind == ENTRY_ADDON;
-        }
         if (want && !seen[f])
         {
             return bad(&e, 0, "there's no %s line", field_names[f]);
         }
         if (forbid && seen[f])
         {
-            return bad(&e, 0, "%s doesn't go in %s", field_names[f],
-                       out->kind == ENTRY_SKIN ? "a skin" : "an add-on");
+            return bad(&e, 0, "%s doesn't go in a skin", field_names[f]);
         }
     }
     return XA_TRUE;
@@ -858,10 +852,12 @@ static xa_bool in_skin_folder(const char* path, const char* for_ids)
     return XA_FALSE;
 }
 
-// A variant's files each go in a folder named for the skin they vary, and
-// every skin it's for has some: what goes in that skin's variants folder.
-static void check_variant_folders(build* b, const lister* l, const char* rel,
-                                  const char* for_ids, xa_bool* ok)
+// A variant's or add-on's files each go in a folder named for a skin it's
+// for, and every skin it's for has some: what goes in that skin's variants
+// folder, or the add-on's folder for that skin, which has an addon.txt.
+static void check_skin_folders(build* b, const lister* l, const char* rel,
+                               entry_kind kind, const char* for_ids,
+                               xa_bool* ok)
 {
     const char* w = for_ids;
     int i;
@@ -870,11 +866,11 @@ static void check_variant_folders(build* b, const lister* l, const char* rel,
     {
         if (!in_skin_folder(l->files[i]->path, for_ids))
         {
-            problem(b, xa_str_format(b->arena, "%s/%s", rel, l->files[i]->path),
-                    0,
-                    "a variant's files go in a folder named for the skin "
-                    "they're for, one of: %s",
-                    for_ids);
+            problem(
+                b, xa_str_format(b->arena, "%s/%s", rel, l->files[i]->path), 0,
+                "%s files go in a folder named for the skin they're for, "
+                "one of: %s",
+                kind == ENTRY_ADDON ? "an add-on's" : "a variant's", for_ids);
             *ok = XA_FALSE;
         }
     }
@@ -897,8 +893,23 @@ static void check_variant_folders(build* b, const lister* l, const char* rel,
                     (int)len, w);
             *ok = XA_FALSE;
         }
+        else if (kind == ENTRY_ADDON &&
+                 !has_file(l,
+                           xa_str_format(b->arena, "%s%s", folder, ADDON_FILE)))
+        {
+            problem(b, rel, 0,
+                    "an add-on has an %s in each skin's folder: %.*s",
+                    ADDON_FILE, (int)len, w);
+            *ok = XA_FALSE;
+        }
         w = end != NULL ? end + 1 : w + len;
     }
+}
+
+// The folder entries are read from: entries/, or drafts/.
+static const char* entries_dir(const build* b)
+{
+    return b->opt->entries != NULL ? b->opt->entries : ENTRIES_DIR;
 }
 
 // One folder of entries/, into rec, and its files' sizes added to *total.
@@ -907,8 +918,8 @@ static void gather_entry(build* b, const char* id, const dir_item* skins,
                          int skin_count, entry_rec* rec, xa_i64* total)
 {
     const char* dir = xa_path_join(
-        b->arena, xa_path_join(b->arena, b->opt->root, ENTRIES_DIR), id);
-    const char* rel = xa_str_format(b->arena, "%s/%s", ENTRIES_DIR, id);
+        b->arena, xa_path_join(b->arena, b->opt->root, entries_dir(b)), id);
+    const char* rel = xa_str_format(b->arena, "%s/%s", entries_dir(b), id);
     const char* entry_rel = xa_str_format(b->arena, "%s/%s", rel, ENTRY_FILE);
     lister l;
     char* text;
@@ -965,9 +976,10 @@ static void gather_entry(build* b, const char* id, const dir_item* skins,
         problem(b, rel, 0, "a skin has a skin.txt");
         l.ok = XA_FALSE;
     }
-    if (l.ok && rec->meta.kind == ENTRY_VARIANT && rec->meta.for_ids != NULL)
+    if (l.ok && rec->meta.kind != ENTRY_SKIN && rec->meta.for_ids != NULL)
     {
-        check_variant_folders(b, &l, rel, rec->meta.for_ids, &l.ok);
+        check_skin_folders(b, &l, rel, rec->meta.kind, rec->meta.for_ids,
+                           &l.ok);
     }
     if (l.count > 1)
     {
@@ -1195,14 +1207,15 @@ static void hash_files(build* b, entry_rec* recs, int count)
         for (j = 0; j < recs[i].file_count; ++j)
         {
             file_rec* f = recs[i].files[j];
-            const char* path = xa_path_join(
-                b->arena,
+            const char* path =
                 xa_path_join(b->arena,
-                             xa_path_join(b->arena, b->opt->root, ENTRIES_DIR),
-                             recs[i].id),
-                f->path);
-            const char* shown = xa_str_format(b->arena, "%s/%s/%s", ENTRIES_DIR,
-                                              recs[i].id, f->path);
+                             xa_path_join(b->arena,
+                                          xa_path_join(b->arena, b->opt->root,
+                                                       entries_dir(b)),
+                                          recs[i].id),
+                             f->path);
+            const char* shown = xa_str_format(
+                b->arena, "%s/%s/%s", entries_dir(b), recs[i].id, f->path);
             xa_scratch_mark m = xa_scratch_begin(b->ctx);
             void* data = NULL;
             xa_usize size = 0;
@@ -1324,13 +1337,13 @@ xa_result index_build(xa_context* ctx, xa_arena* arena,
     }
 
     // The entries.
-    entries_path = xa_path_join(arena, opt->root, ENTRIES_DIR);
+    entries_path = xa_path_join(arena, opt->root, entries_dir(&b));
     if (xa_path_exists(ctx, entries_path))
     {
         r = read_dir(&b, entries_path, &ids, &id_count);
         if (r != XA_OK)
         {
-            problem(&b, ENTRIES_DIR, 0, "can't read it: %s",
+            problem(&b, entries_dir(&b), 0, "can't read it: %s",
                     xa_result_string(r));
             id_count = 0;
         }
@@ -1340,7 +1353,7 @@ xa_result index_build(xa_context* ctx, xa_arena* arena,
     for (i = 0; i < id_count; ++i)
     {
         const char* shown =
-            xa_str_format(arena, "%s/%s", ENTRIES_DIR, ids[i].name);
+            xa_str_format(arena, "%s/%s", entries_dir(&b), ids[i].name);
 
         if (ids[i].name[0] == '.')
         {
@@ -1349,7 +1362,8 @@ xa_result index_build(xa_context* ctx, xa_arena* arena,
         if (!ids[i].is_dir || ids[i].is_link)
         {
             problem(&b, shown, 0,
-                    "isn't an entry: entries are folders, entries/<id>/");
+                    "isn't an entry: entries are folders, %s/<id>/",
+                    entries_dir(&b));
             continue;
         }
         gather_entry(&b, ids[i].name, skins, skin_count, &recs[rec_count],

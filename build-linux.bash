@@ -107,12 +107,15 @@ check_variant()
     return $bad
 }
 
-# Every skin and variant through paradise's skin-check. The tool says what
-# the entries are, so one it accepts is never skipped here. A variant is
-# checked over each skin it's for, as check_variant does.
+# Every skin, variant and add-on through paradise's skin-check, drafts as
+# well as entries. The tool says what they are, so one it accepts is never
+# skipped here. A variant is checked over each skin it's for, as
+# check_variant does; an add-on's folder for each skin is checked over that
+# skin and its variants by skin-check itself, which finds the skin by the
+# folder's name.
 check_entries()
 {
-    local failed=0 dir id kind base tmp skin
+    local failed=0 dir id kind base tmp skin from
     local skin_check="$PWD/../paradise/out/$platform-debug/skin-check$exe"
 
     make --no-print-directory -j"$(nproc)" -C ../paradise/src \
@@ -120,22 +123,31 @@ check_entries()
         "../out/$platform-debug/skin-check$exe"
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' RETURN
-    index_tool --list | tr -d '\r' > "$tmp/list" || return 1
-    while read -r id kind base <&3; do
-        dir=entries/$id
+    index_tool --list | tr -d '\r' | sed 's/^/entries /' > "$tmp/list" ||
+        return 1
+    if [ -d drafts ]; then
+        index_tool --list --drafts | tr -d '\r' | sed 's/^/drafts /' \
+            >> "$tmp/list" || return 1
+    fi
+    while read -r from id kind base <&3; do
+        dir=$from/$id
         case "$kind" in
         skin)
-            echo "== $id"
+            echo "== $dir"
             run_exe "$skin_check" "$dir" || failed=1
             ;;
         variant)
-            echo "== $id"
+            echo "== $dir"
             for skin in $base; do
                 check_variant "$id" "$dir" "$skin" "$tmp" || failed=1
             done
             ;;
         addon)
-            echo "== $id (an add-on; there's no format to check yet)"
+            echo "== $dir"
+            for skin in $base; do
+                run_exe "$skin_check" --skins "$PWD/../paradise-skins" \
+                    "$dir/$skin" || failed=1
+            done
             ;;
         *)
             echo "$dir/entry.txt: error: kind '$kind' isn't one this script checks"
@@ -231,6 +243,9 @@ for arg in "$@"; do
         need_display "$@"
         make_cfg debug
         index_tool --check --sequence "$(next_sequence)"
+        if [ -d drafts ]; then
+            index_tool --check --drafts --sequence "$(next_sequence)"
+        fi
         # Wine gets the index check alone: skin-check and the signature are for
         # Linux.
         if [ "$platform" = linux ]; then

@@ -226,8 +226,8 @@ XA_TEST(the_listing_names_each_entry_by_id)
     skin(xa__t, &f, "b-skin");
     put(xa__t, &f, "entries/c-addon/entry.txt",
         "paradise_entry 1\nkind addon\nname x\nversion 1\nauthor a\n"
-        "for classic\nparadise 1.0.0\n");
-    put(xa__t, &f, "entries/c-addon/x.dat", "x");
+        "for classic\nparadise 1.0.0\nskin_language 1\n");
+    put(xa__t, &f, "entries/c-addon/classic/addon.txt", "x");
     put(xa__t, &f, "entries/a-var/entry.txt",
         "paradise_entry 1\nkind variant; name x; version 1; author a\n"
         "for simplex; paradise 1.0.0; skin_language 1\n");
@@ -395,6 +395,103 @@ XA_TEST(a_variant_has_a_folder_for_each_skin_it_varies)
     build(xa__t, &f, &r, 0);
     XA_CHECK(says(&r, "entries/solo",
                   "for names simplex, and there's no folder of that name"));
+    xa_arena_destroy(f.arena);
+}
+
+// An add-on's files are in a folder for each skin it's for, as a variant's
+// are, each with an addon.txt at its top.
+XA_TEST(an_addon_has_a_folder_with_an_addon_txt_for_each_skin)
+{
+    fx f;
+    index_result r;
+
+    make_fx(xa__t, &f);
+    put(xa__t, &f, "entries/icons/entry.txt",
+        "paradise_entry 1\nkind addon; name x; version 1; author a\n"
+        "for classic simplex; paradise 1.0.0; skin_language 1\n");
+    put(xa__t, &f, "entries/icons/classic/addon.txt", "abc");
+    put(xa__t, &f, "entries/icons/classic/mark.png", "");
+    put(xa__t, &f, "entries/icons/simplex/addon.txt", "abc");
+    build(xa__t, &f, &r, 0);
+    XA_CHECK_EQ_INT(r.problem_count, 0);
+    XA_REQUIRE(r.text != NULL);
+    XA_CHECK(strstr(r.text, "    kind addon\n") != NULL);
+    XA_CHECK(strstr(r.text, "    for classic simplex\n") != NULL);
+    XA_CHECK(strstr(r.text, "    skin_language 1\n") != NULL);
+    XA_CHECK(strstr(r.text, "    file classic/mark.png 0 ") != NULL);
+    XA_CHECK(strstr(r.text, "    file simplex/addon.txt 3 ") != NULL);
+    XA_REQUIRE(r.listing != NULL);
+    XA_CHECK_EQ_STR(index_kind_name(r.listing[0].kind), "addon");
+    XA_CHECK_EQ_STR(r.listing[0].for_ids, "classic simplex");
+
+    // A file at the top.
+    put(xa__t, &f, "entries/icons/loose.txt", "x");
+    build(xa__t, &f, &r, 0);
+    XA_CHECK(r.text == NULL);
+    XA_CHECK(says(&r, "entries/icons/loose.txt",
+                  "an add-on's files go in a folder named for the skin"));
+
+    // A skin's folder with no addon.txt.
+    put(xa__t, &f, "entries/half/entry.txt",
+        "paradise_entry 1\nkind addon; name x; version 1; author a\n"
+        "for classic simplex; paradise 1.0.0; skin_language 1\n");
+    put(xa__t, &f, "entries/half/classic/addon.txt", "x");
+    put(xa__t, &f, "entries/half/simplex/mark.png", "x");
+    build(xa__t, &f, &r, 0);
+    XA_CHECK(says(&r, "entries/half",
+                  "an add-on has an addon.txt in each skin's folder: simplex"));
+    XA_CHECK(!says(&r, "entries/half", "folder: classic"));
+
+    // Without its skin_language.
+    put(xa__t, &f, "entries/half/entry.txt",
+        "paradise_entry 1\nkind addon; name x; version 1; author a\n"
+        "for classic simplex; paradise 1.0.0\n");
+    build(xa__t, &f, &r, 0);
+    XA_CHECK(
+        says(&r, "entries/half/entry.txt", "there's no skin_language line"));
+    xa_arena_destroy(f.arena);
+}
+
+// drafts/ waits there unpublished: an index never reads it, and only a check
+// of the drafts does, with what's wrong at its path there.
+XA_TEST(drafts_are_left_out_unless_theyre_what_is_checked)
+{
+    fx f;
+    index_result r;
+    index_options o;
+
+    make_fx(xa__t, &f);
+    skin(xa__t, &f, "night");
+    put(xa__t, &f, "drafts/broken/entry.txt", "paradise_entry 1\nkind song\n");
+    put(xa__t, &f, "drafts/broken/x.txt", "x");
+    put(xa__t, &f, "drafts/icons/entry.txt",
+        "paradise_entry 1\nkind addon; name x; version 1; author a\n"
+        "for classic; paradise 1.0.0; skin_language 1\n");
+    put(xa__t, &f, "drafts/icons/classic/addon.txt", "x");
+    build(xa__t, &f, &r, 0);
+    XA_CHECK_EQ_INT(r.problem_count, 0);
+    XA_CHECK_EQ_INT(r.entry_count, 1);
+    XA_REQUIRE(r.text != NULL);
+    XA_CHECK(strstr(r.text, "icons") == NULL);
+
+    memset(&o, 0, sizeof(o));
+    o.root = f.root;
+    o.skins = f.skins;
+    o.commit = COMMIT;
+    o.entries = DRAFTS_DIR;
+    XA_REQUIRE(index_build(XA_CTX, f.arena, &o, &r) == XA_OK);
+    XA_CHECK_EQ_INT(r.problem_count, 1);
+    XA_CHECK(
+        says(&r, "drafts/broken/entry.txt", "kind is skin, variant or addon"));
+
+    put(xa__t, &f, "drafts/broken/entry.txt", SKIN_ENTRY);
+    put(xa__t, &f, "drafts/broken/skin.txt", "abc");
+    XA_REQUIRE(index_build(XA_CTX, f.arena, &o, &r) == XA_OK);
+    XA_CHECK_EQ_INT(r.problem_count, 0);
+    XA_CHECK_EQ_INT(r.entry_count, 2);
+    XA_REQUIRE(r.listing != NULL);
+    XA_CHECK_EQ_STR(r.listing[1].id, "icons");
+    XA_CHECK_EQ_STR(index_kind_name(r.listing[1].kind), "addon");
     xa_arena_destroy(f.arena);
 }
 
@@ -913,6 +1010,8 @@ XA_SUITE(index) = {
     XA_SUITE_TEST(a_given_sequence_wins_over_the_previous_index),
     XA_SUITE_TEST(a_broken_previous_index_is_refused),
     XA_SUITE_TEST(a_variant_has_a_folder_for_each_skin_it_varies),
+    XA_SUITE_TEST(an_addon_has_a_folder_with_an_addon_txt_for_each_skin),
+    XA_SUITE_TEST(drafts_are_left_out_unless_theyre_what_is_checked),
     XA_SUITE_TEST(a_shipped_skins_id_is_refused),
     XA_SUITE_TEST(a_font_needs_an_ofl_txt_with_it),
     XA_SUITE_TEST(a_font_is_known_by_its_first_bytes_too),

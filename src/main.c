@@ -1,16 +1,19 @@
 // Builds the catalog's index from the entries in the repo:
 //
-//     catalog-index [--check | --verify | --list] [--root DIR] [--skins DIR]
-//                   [--commit HEX] [--sequence N] [--max-total BYTES]
+//     catalog-index [--check | --verify | --list] [--drafts] [--root DIR]
+//                   [--skins DIR] [--commit HEX] [--sequence N]
+//                   [--max-total BYTES]
 //
 // Writes DIR/index.txt, which follows the one already there, or with --check
 // only says whether it could. --verify builds it again with the sequence
 // number DIR/index.txt has and says whether the text comes out the same, for
 // checking an index against the entries it was made from. --list checks the
 // entries as --check does and prints a line for each: its id, its kind, and
-// the skin it is for or "-". --sequence gives the sequence number, where it
-// isn't the one above DIR/index.txt's, as when that is the working copy of
-// an index that was committed already. DIR is the repo,
+// the skin it is for or "-". --drafts reads drafts/ in place of entries/,
+// with --check or --list only, since drafts never go in an index. --sequence
+// gives the sequence number, where it isn't the one above DIR/index.txt's,
+// as when that is the working copy of an index that was committed already.
+// DIR is the repo,
 // the current folder to begin with; --skins is paradise-skins, beside it to
 // begin with. --commit says what commit the files are at where the repo's
 // .git can't, and --max-total lowers the 1 GiB a catalog may hold, for trying
@@ -54,8 +57,8 @@ static xa_bool parse_bytes(const char* s, xa_i64* out)
 
 static void usage(void)
 {
-    fprintf(stderr, "catalog-index [--check | --verify | --list] [--root DIR] "
-                    "[--skins DIR] [--commit HEX] [--sequence N] "
+    fprintf(stderr, "catalog-index [--check | --verify | --list] [--drafts] "
+                    "[--root DIR] [--skins DIR] [--commit HEX] [--sequence N] "
                     "[--max-total BYTES]\n");
 }
 
@@ -95,6 +98,10 @@ static int run_in(xa_context* ctx, xa_arena* arena)
         {
             list = XA_TRUE;
         }
+        else if (strcmp(a, "--drafts") == 0)
+        {
+            opt.entries = DRAFTS_DIR;
+        }
         else if (v != NULL && strcmp(a, "--sequence") == 0 &&
                  parse_bytes(v, &sequence) && sequence > 0 &&
                  sequence < 999999999)
@@ -127,6 +134,11 @@ static int run_in(xa_context* ctx, xa_arena* arena)
             usage();
             return 2;
         }
+    }
+    if (opt.entries != NULL && ((!check && !list) || verify))
+    {
+        usage();
+        return 2;
     }
     opt.skins = skins != NULL
                     ? skins

@@ -50,8 +50,9 @@ jobs:
         if: always()
         run: make --no-print-directory -C paradise-plugins/src PLATFORM=linux format-check
 
-      # The index tool over the repo, refusing what it refuses, then every
-      # skin and variant entry through paradise's skin-check. When there's
+      # The index tool over the repo and its drafts, refusing what it
+      # refuses, then every skin, variant and add-on, entry or draft,
+      # through paradise's skin-check. When there's
       # an index.txt, its signature against catalog.pub, and a new one built
       # again from the entries of its parent commit. Nothing is written.
       - name: Index and entries

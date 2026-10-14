@@ -2,13 +2,14 @@
 
 The online catalog for paradise: theme packs and plugins from people other than the paradise repo, and the tool that indexes them. paradise only looks at it when the user switches Online catalog on.
 
-Nothing here runs inside paradise. Entries are data, skins and variants, and the index lists every file in them with its SHA-512. xo merges, builds the index and signs it on her own machine. The key never goes near CI.
+Nothing here runs inside paradise. Entries are data - skins, variants, and add-ons that draw over a skin - and the index lists every file in them with its SHA-512. xo merges, builds the index and signs it on her own machine. The key never goes near CI.
 
 ## Layout
 
 ```
 entries/<id>/entry.txt
 entries/<id>/...         the entry's files, as they install
+drafts/<id>/...          entries not published yet, which the index never reads
 index.txt
 index.txt.sig
 catalog.pub              the public key the index is signed with
@@ -33,9 +34,11 @@ paradise 1.2.0            // the oldest paradise it works on
 skin_language 1           // the paradise_skin version it's written in
 ```
 
-All of them once, in any order. `for` is required for a variant and an add-on and refused on a skin. It names one skin or more, by id, each once: `for classic classic-mono simplex`. `skin_language` is required for a skin and a variant and refused on an add-on. `paradise` is major.minor.patch with minor and patch under 100. `name` is 80 bytes at most and `author` 120, UTF-8, no control characters. Any other line is refused.
+All of them once, in any order. `for` is required for a variant and an add-on and refused on a skin. It names one skin or more, by id, each once: `for classic classic-mono simplex`. `skin_language` is required for every kind, add-ons too, since their draw ops are in it. `paradise` is major.minor.patch with minor and patch under 100. `name` is 80 bytes at most and `author` 120, UTF-8, no control characters. Any other line is refused.
 
 A skin has a `skin.txt`. A variant's files go in a folder for each skin `for` names, `entries/<id>/<skin>/`, holding what goes in that skin's `variants/` folder, and nothing goes outside them. paradise puts them in `variants/<skin>/` in its data folder, and a file a variant names under `variants/` is looked for there, so `image frame "variants/dusk/frame.png"` is `entries/<id>/<skin>/dusk/frame.png` here. `check` puts each folder in its skin's `variants/` folder and checks every file at its top starting `paradise_skin 1` over that skin, and there has to be one.
+
+An add-on's files go in a folder for each skin `for` names the same way, `entries/<id>/<skin>/`, each with an `addon.txt` at its top, and paradise puts them in `addons/<id>/<skin>/` in its data folder. `check` runs skin-check on each of those folders, which checks the add-on over that skin and each of its variants.
 
 ## index.txt
 
@@ -64,7 +67,7 @@ A client fetches each file by its raw URL at that commit, so the commit is the o
 
 ## Building the index
 
-paradise-plugins builds on `../xo-app` and checks ids against `../paradise-skins`, the way paradise builds on `../xo-app`. Skin and variant entries are checked with skin-check from `../paradise`, so all four sit beside each other.
+paradise-plugins builds on `../xo-app` and checks ids against `../paradise-skins`, the way paradise builds on `../xo-app`. Skins, variants and add-ons are checked with skin-check from `../paradise`, so all four sit beside each other.
 
 ```
 build-win32.cmd test       build and run the tests
@@ -73,14 +76,14 @@ build-win32.cmd check      the same, writing nothing
 build-win32.cmd format-check
 ```
 
-`build-linux.bash` takes the same words, `win32` for a cross-build run under Wine, and `check` there also runs every skin and variant entry through skin-check. `test` on Linux runs asan, tsan and test-release as well. Like every xo-app program the tool wants a display; `build-linux.bash` puts one up with `xvfb-desktop` when there isn't one.
+`build-linux.bash` takes the same words, `win32` for a cross-build run under Wine, and `check` there also runs every skin, variant and add-on through skin-check. `check` does all of it for `drafts/` too, as if they were entries; `index` never looks there. `test` on Linux runs asan, tsan and test-release as well. Like every xo-app program the tool wants a display; `build-linux.bash` puts one up with `xvfb-desktop` when there isn't one.
 
-`index` refuses to run with anything under `entries/` that's changed, new, or ignored by git, since the index names a commit and the files have to be at it, and an ignored `Thumbs.db` would be in the index and not in the commit. The sequence number it passes with `--sequence` is one above the one in HEAD's index.txt, not the working copy's, so running it twice before committing gives the same index twice. The tool itself (`catalog-index`, in `out/<platform>-debug/`) reads the commit from `.git`, or from `--commit`. It prints each problem as `PATH:LINE: error: WHAT` and exits 1, writing nothing. Options are `--check`, `--verify`, `--list` (each entry's id, kind and skin, which `check` reads to decide what to run skin-check on), `--root`, `--skins`, `--commit`, `--sequence` and `--max-total`.
+`index` refuses to run with anything under `entries/` that's changed, new, or ignored by git, since the index names a commit and the files have to be at it, and an ignored `Thumbs.db` would be in the index and not in the commit. The sequence number it passes with `--sequence` is one above the one in HEAD's index.txt, not the working copy's, so running it twice before committing gives the same index twice. The tool itself (`catalog-index`, in `out/<platform>-debug/`) reads the commit from `.git`, or from `--commit`. It prints each problem as `PATH:LINE: error: WHAT` and exits 1, writing nothing. Options are `--check`, `--verify`, `--list` (each entry's id, kind and skin, which `check` reads to decide what to run skin-check on), `--drafts` (read `drafts/` in place of `entries/`, with `--check` or `--list` only), `--root`, `--skins`, `--commit`, `--sequence` and `--max-total`.
 
 It refuses:
 
 - an id that's a shipped skin's
-- an entry.txt that is missing or wrong, a skin with no skin.txt, an entry with no files
+- an entry.txt that is missing or wrong, a skin with no skin.txt, an add-on with a skin's folder that has no addon.txt, an entry with no files
 - a font with no `OFL.txt` that isn't empty in its own folder. A font is a file named `.ttf`, `.otf`, `.ttc`, `.woff` or `.woff2`, or one that starts like one (`00 01 00 00`, `OTTO`, `ttcf`, `true`, `wOFF`, `wOF2`), since paradise's `font` statement loads any file name
 - files that come to more than 1 GiB all together
 - any name above that won't do
@@ -106,5 +109,5 @@ Send an entry as a PR.
 
 ## Warnings
 
-- An `addon` entry goes in the index, but there is no add-on format yet and paradise lists built-in plugins only.
+- An add-on only draws over a skin. Plugins that do more than that are built into paradise and aren't in the catalog.
 - The line reader in `src/lines.c` is a copy of paradise's `src/lines.c` that also refuses control characters.

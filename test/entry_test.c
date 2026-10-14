@@ -80,7 +80,9 @@ XA_TEST(a_variant_can_be_for_several_skins)
     xa_scratch_end(XA_CTX, m);
 }
 
-XA_TEST(an_addon_has_a_skin_and_no_skin_language)
+// An add-on's draw ops are in the skin language, so it says which, as a
+// variant does.
+XA_TEST(an_addon_has_a_skin_and_a_skin_language)
 {
     xa_scratch_mark m = xa_scratch_begin(XA_CTX);
     index_entry e;
@@ -88,16 +90,17 @@ XA_TEST(an_addon_has_a_skin_and_no_skin_language)
     char err[128];
 
     XA_CHECK(parse(xa__t,
-                   HEAD "kind addon\nname x\nversion 1\nauthor y\nfor classic\n"
-                        "paradise 1.0.0\n",
+                   HEAD "kind addon\nname x\nversion 1\nauthor y\n"
+                        "for bliss simplex\nparadise 1.0.0\nskin_language 1\n",
                    &e, &line, err, sizeof(err)));
     XA_CHECK(e.kind == ENTRY_ADDON);
-    XA_CHECK_EQ_INT(e.skin_language, 0);
+    XA_CHECK_EQ_STR(e.for_ids, "bliss simplex");
+    XA_CHECK_EQ_INT(e.skin_language, 1);
     XA_CHECK(!parse(xa__t,
                     HEAD "kind addon\nname x\nversion 1\nauthor y\n"
-                         "for classic\nparadise 1.0.0\nskin_language 1\n",
+                         "for classic\nparadise 1.0.0\n",
                     &e, &line, err, sizeof(err)));
-    XA_CHECK_EQ_STR(err, "skin_language doesn't go in an add-on");
+    XA_CHECK_EQ_STR(err, "there's no skin_language line");
     xa_scratch_end(XA_CTX, m);
 }
 
@@ -274,7 +277,7 @@ XA_SUITE(entry) = {
     XA_SUITE_TEST(a_skin_reads_every_field),
     XA_SUITE_TEST(comments_order_and_semicolons_are_free),
     XA_SUITE_TEST(a_variant_can_be_for_several_skins),
-    XA_SUITE_TEST(an_addon_has_a_skin_and_no_skin_language),
+    XA_SUITE_TEST(an_addon_has_a_skin_and_a_skin_language),
     XA_SUITE_TEST(malformed_entries_say_what_and_where),
     XA_SUITE_TEST(names_and_credits_have_limits),
     XA_SUITE_TEST(ids_are_lowercase_and_plain),

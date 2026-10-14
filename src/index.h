@@ -11,8 +11,13 @@
 // touches a key; signing is xo-app's sign.
 
 #define ENTRIES_DIR "entries"
+// Entries not published yet, which an index never reads. They're checked as
+// entries are.
+#define DRAFTS_DIR "drafts"
 #define ENTRY_FILE "entry.txt"
 #define INDEX_FILE "index.txt"
+// What each of an add-on's skin folders has at its top.
+#define ADDON_FILE "addon.txt"
 // All the files in an index, added up. More is refused.
 #define INDEX_MAX_TOTAL (((xa_i64)1) << 30)
 
@@ -35,7 +40,6 @@ typedef struct index_entry
     const char* for_ids;
     // "major.minor.patch".
     const char* paradise;
-    // 0 for an add-on, which has none.
     int skin_language;
 } index_entry;
 
@@ -58,6 +62,9 @@ typedef struct index_options
 {
     // The repo: entries/ and the previous index.txt are in it.
     const char* root;
+    // The folder under root the entries are read from. NULL is ENTRIES_DIR;
+    // DRAFTS_DIR checks the drafts.
+    const char* entries;
     // paradise-skins' folder. The ids of its skins are taken.
     const char* skins;
     // The commit the files are at, 40 or 64 lowercase hex digits. NULL reads

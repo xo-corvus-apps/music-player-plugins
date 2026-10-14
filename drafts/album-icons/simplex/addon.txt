@@ -1,0 +1,40 @@
+paradise_addon 1
+
+// On an album's icon, in the top-left corner of its cover: where its music
+// is, then where its cover came from. gx is the cover's left in the skin's
+// icon block.
+image source_local "source_local.png"
+image source_server "source_server.png"
+image art_tags "art_tags.png"
+image art_folder "art_folder.png"
+image art_server "art_server.png"
+image art_musicbrainz "art_musicbrainz.png"
+image art_deezer "art_deezer.png"
+image art_itunes "art_itunes.png"
+image art_discogs "art_discogs.png"
+image art_lastfm "art_lastfm.png"
+
+add library tree icon {
+    if source_local {
+        image source_local gx+2 8
+    } else if source_server {
+        image source_server gx+2 8
+    }
+    if art_tags {
+        image art_tags gx+15 8
+    } else if art_folder {
+        image art_folder gx+15 8
+    } else if art_server {
+        image art_server gx+15 8
+    } else if art_musicbrainz {
+        image art_musicbrainz gx+15 8
+    } else if art_deezer {
+        image art_deezer gx+15 8
+    } else if art_itunes {
+        image art_itunes gx+15 8
+    } else if art_discogs {
+        image art_discogs gx+15 8
+    } else if art_lastfm {
+        image art_lastfm gx+15 8
+    }
+}
