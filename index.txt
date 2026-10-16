@@ -1,13 +1,13 @@
 paradise_index 1
-sequence 2
-commit 89136a3cce35bc3ffc0b371a4ab53acb3b3e1515
+sequence 3
+commit f8920a0e5c016c256e68e48c25b6bf59ae215ae2
 
 entry album-icons {
     kind addon
     name "Album icons"
-    version 1
+    version 2
     author "xo"
-    for bliss bliss-mobile simplex
+    for bliss bliss-mobile paradise paradise-phone simplex
     paradise 1.0.0
     skin_language 1
     file bliss-mobile/addon.txt 1184 8e38ed013c2513bef72e57dc6344a474b6bdb8f3355ed4c00e04d0883ba774a1dce36cb8d079ba8a266b7e89f2485fbe879c45434a17d722f12e1b8f53e264ec
@@ -32,6 +32,8 @@ entry album-icons {
     file bliss/art_tags.png 144 5f0ec29396c510cd2900cc95532e832e2c104ad76a4f4c76293ac1c92df1406510d917c29e4230c684cf956e379453aadf659b307072c35c613d172e7962f976
     file bliss/source_local.png 158 5c3ddee2563fd6fc4c3bb57c6137ce14a0acfd9817ab3b3ac9a012a9bb36cec81c53c0857c7cf655f20bf52e01de23b304cf51b595285eb69181e1a151abd730
     file bliss/source_server.png 204 91ceeb439c6efa17dc95678b4631a823b838d7753c9491b14d2bd12af973b25fb34f62de3904cbf6ecc4427dc7ae8da08fc49c47864e4fa1ac73b972677bd841
+    file paradise-phone/addon.txt 2627 63071791962e0f713f9225e0913dea190c247e1162b4d7d1b824effa67f64182e855c220d7fcd38b1647ec05d904ab4d556d4c5cd6eecb1d97d29f5d2f724df7
+    file paradise/addon.txt 2627 63071791962e0f713f9225e0913dea190c247e1162b4d7d1b824effa67f64182e855c220d7fcd38b1647ec05d904ab4d556d4c5cd6eecb1d97d29f5d2f724df7
     file simplex/addon.txt 1184 8e38ed013c2513bef72e57dc6344a474b6bdb8f3355ed4c00e04d0883ba774a1dce36cb8d079ba8a266b7e89f2485fbe879c45434a17d722f12e1b8f53e264ec
     file simplex/art_deezer.png 166 7e3752986e0901408c2928d387be13ec31fc7a19b5b2c4cf8875828b0b9b403e679019157f668a8778f9a1c7ae676eaac0675606104eb2baa2845e4b402b7689
     file simplex/art_discogs.png 191 76bcc61d6b5b4438659cdbd447af5228fcba1f1a3b680dec8c70f46991c9aef8d9a80ccd00a51d68cc6f9a291080485f6efe61a054e0543cf6908d87440306be
