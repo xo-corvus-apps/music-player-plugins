@@ -1,7 +1,7 @@
 paradise_entry 1
 kind addon
 name "Album icons"
-version 5
+version 6
 author "xo"
 for bliss bliss-mobile paradise paradise-phone simplex
 paradise 1.0.0
