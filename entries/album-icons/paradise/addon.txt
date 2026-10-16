@@ -60,8 +60,8 @@ add library tree icon {
     }
 }
 
-// In the status bar: where the music playing is, M in green, and where its
-// cover came from, I in blue. The cover providers get their logos; Deezer is a
+// In the status bar: where the music playing is, in green, and where its
+// cover came from, in blue. The cover providers get their logos; Deezer is a
 // circle until it has one.
 image ind_local "ind_local.svg"
 image ind_server "ind_server.svg"
@@ -76,61 +76,41 @@ image ind_lastfm "ind_lastfm.svg"
 
 indicator src_local 110 {
     icon ind_local
-    label "M"
-    ink #4cc38a
     when source_local
 }
 indicator src_server 111 {
     icon ind_server
-    label "M"
-    ink #4cc38a
     when source_server
 }
 indicator art_tags 120 {
     icon ind_tags
-    label "I"
-    ink #5aa9ff
     when art_tags
 }
 indicator art_folder 121 {
     icon ind_folder
-    label "I"
-    ink #5aa9ff
     when art_folder
 }
 indicator art_server 122 {
     icon ind_cloud
-    label "I"
-    ink #5aa9ff
     when art_server
 }
 indicator art_musicbrainz 130 {
     icon ind_musicbrainz
-    label "I"
-    ink #5aa9ff
     when art_musicbrainz
 }
 indicator art_deezer 131 {
     icon ind_provider
-    label "I"
-    ink #5aa9ff
     when art_deezer
 }
 indicator art_itunes 132 {
     icon ind_itunes
-    label "I"
-    ink #5aa9ff
     when art_itunes
 }
 indicator art_discogs 133 {
     icon ind_discogs
-    label "I"
-    ink #5aa9ff
     when art_discogs
 }
 indicator art_lastfm 134 {
     icon ind_lastfm
-    label "I"
-    ink #5aa9ff
     when art_lastfm
 }
