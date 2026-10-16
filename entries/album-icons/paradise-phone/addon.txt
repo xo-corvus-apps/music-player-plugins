@@ -1,0 +1,59 @@
+paradise_addon 1
+
+// On an album's icon, in the top-left corner of its cover: where its music
+// is, then where its cover came from, as small drawn badges that stay sharp
+// at any size. gx and cov are the cover's left and side in the skin's icon
+// block. Glyphs are Lucide's (ISC licence, see LICENSE-lucide.txt in
+// paradise-skins), placeholders for the cover providers' own marks.
+color mark_black #000000
+color mark_back mark_black b4
+color mark_ink #ffffff
+
+path mark_local "M22 12H2 M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z M6 16h.01 M10 16h.01" 24 2
+path mark_server "M4 2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M4 14h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2z M6 6h.01 M6 18h.01" 24 2
+path mark_tag "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z M7.5 7.5h.01" 24 2
+path mark_folder "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z" 24 2
+path mark_cloud "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z" 24 2
+
+add library tree icon {
+    // Where the music is.
+    if source_local {
+        rrect gx+4 12 16 16 4 mark_back
+        stroke mark_local gx+6 14 12 mark_ink
+    } else if source_server {
+        rrect gx+4 12 16 16 4 mark_back
+        stroke mark_server gx+6 14 12 mark_ink
+    }
+    // Where the cover came from: a glyph for what's its own, two letters
+    // for a provider.
+    if art_tags {
+        rrect gx+23 12 16 16 4 mark_back
+        stroke mark_tag gx+25 14 12 mark_ink
+    } else if art_folder {
+        rrect gx+23 12 16 16 4 mark_back
+        stroke mark_folder gx+25 14 12 mark_ink
+    } else if art_server {
+        rrect gx+23 12 16 16 4 mark_back
+        stroke mark_cloud gx+25 14 12 mark_ink
+    } else if art_musicbrainz {
+        rrect gx+23 12 26 16 4 mark_back
+        font tiny
+        text gx+27 12+(16-lh_tiny)/2 mark_ink "MB"
+    } else if art_deezer {
+        rrect gx+23 12 26 16 4 mark_back
+        font tiny
+        text gx+27 12+(16-lh_tiny)/2 mark_ink "DZ"
+    } else if art_itunes {
+        rrect gx+23 12 26 16 4 mark_back
+        font tiny
+        text gx+27 12+(16-lh_tiny)/2 mark_ink "iT"
+    } else if art_discogs {
+        rrect gx+23 12 26 16 4 mark_back
+        font tiny
+        text gx+27 12+(16-lh_tiny)/2 mark_ink "DC"
+    } else if art_lastfm {
+        rrect gx+23 12 26 16 4 mark_back
+        font tiny
+        text gx+27 12+(16-lh_tiny)/2 mark_ink "FM"
+    }
+}

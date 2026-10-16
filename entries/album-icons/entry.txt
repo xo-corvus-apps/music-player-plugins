@@ -1,8 +1,8 @@
 paradise_entry 1
 kind addon
 name "Album icons"
-version 1
+version 2
 author "xo"
-for bliss bliss-mobile simplex
+for bliss bliss-mobile paradise paradise-phone simplex
 paradise 1.0.0
 skin_language 1
