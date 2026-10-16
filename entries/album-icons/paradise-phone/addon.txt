@@ -57,3 +57,59 @@ add library tree icon {
         text gx+27 12+(16-lh_tiny)/2 mark_ink "FM"
     }
 }
+
+// In the status bar: where the music playing is, and where its cover came
+// from. Colour vectors; the provider marks are a circle and two letters until
+// there are marks of their own.
+image ind_local "ind_local.svg"
+image ind_server "ind_server.svg"
+image ind_tags "ind_tags.svg"
+image ind_folder "ind_folder.svg"
+image ind_cloud "ind_cloud.svg"
+image ind_provider "ind_provider.svg"
+
+indicator src_local 110 {
+    icon ind_local
+    when source_local
+}
+indicator src_server 111 {
+    icon ind_server
+    when source_server
+}
+indicator art_tags 120 {
+    icon ind_tags
+    when art_tags
+}
+indicator art_folder 121 {
+    icon ind_folder
+    when art_folder
+}
+indicator art_server 122 {
+    icon ind_cloud
+    when art_server
+}
+indicator art_musicbrainz 130 {
+    icon ind_provider
+    label "MB"
+    when art_musicbrainz
+}
+indicator art_deezer 131 {
+    icon ind_provider
+    label "DZ"
+    when art_deezer
+}
+indicator art_itunes 132 {
+    icon ind_provider
+    label "iT"
+    when art_itunes
+}
+indicator art_discogs 133 {
+    icon ind_provider
+    label "DC"
+    when art_discogs
+}
+indicator art_lastfm 134 {
+    icon ind_provider
+    label "FM"
+    when art_lastfm
+}
