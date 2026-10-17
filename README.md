@@ -29,12 +29,12 @@ kind skin                 // skin, variant or addon
 name "Night Shift"
 version 3                 // a whole number, up by one per change
 author "someone"          // the credit CC BY-SA asks for
-for classic               // variants and add-ons only: the skins they're for
+for paradise              // variants and add-ons only: the skins they're for
 paradise 1.2.0            // the oldest paradise it works on
 skin_language 1           // the paradise_skin version it's written in
 ```
 
-All of them once, in any order. `for` is required for a variant and an add-on and refused on a skin. It names one skin or more, by id, each once: `for classic classic-mono simplex`. `skin_language` is required for every kind, add-ons too, since their draw ops are in it. `paradise` is major.minor.patch with minor and patch under 100. `name` is 80 bytes at most and `author` 120, UTF-8, no control characters. Any other line is refused.
+All of them once, in any order. `for` is required for a variant and an add-on and refused on a skin. It names one skin or more, by id, each once: `for paradise paradise-phone`. `skin_language` is required for every kind, add-ons too, since their draw ops are in it. `paradise` is major.minor.patch with minor and patch under 100. `name` is 80 bytes at most and `author` 120, UTF-8, no control characters. Any other line is refused.
 
 A skin has a `skin.txt`. A variant's files go in a folder for each skin `for` names, `entries/<id>/<skin>/`, holding what goes in that skin's `variants/` folder, and nothing goes outside them. paradise puts them in `variants/<skin>/` in its data folder, and a file a variant names under `variants/` is looked for there, so `image frame "variants/dusk/frame.png"` is `entries/<id>/<skin>/dusk/frame.png` here. `check` puts each folder in its skin's `variants/` folder and checks every file at its top starting `paradise_skin 1` over that skin, and there has to be one.
 
