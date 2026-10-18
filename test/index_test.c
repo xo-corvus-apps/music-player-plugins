@@ -57,19 +57,19 @@ static void make_fx(xa_test* xa__t, fx* f)
     f->root = xa_path_join(f->arena, XA_TEMP_DIR, "repo");
     f->skins = xa_path_join(f->arena, XA_TEMP_DIR, "skins");
     XA_REQUIRE(xa_dir_create(XA_CTX, f->root) == XA_OK);
-    put_in(xa__t, f->arena, f->skins, "classic/skin.txt", "x", 1);
-    put_in(xa__t, f->arena, f->skins, "Simplex/skin.txt", "x", 1);
+    put_in(xa__t, f->arena, f->skins, "classic/skin.pss", "x", 1);
+    put_in(xa__t, f->arena, f->skins, "Simplex/skin.pss", "x", 1);
     put_in(xa__t, f->arena, f->skins, "README.md", "x", 1);
 }
 
-// entries/<id> as a skin with a skin.txt of "abc".
+// entries/<id> as a skin with a skin.pss of "abc".
 static void skin(xa_test* xa__t, const fx* f, const char* id)
 {
     char path[128];
 
     xa_format(path, sizeof(path), "entries/%s/entry.txt", id);
     put(xa__t, f, path, SKIN_ENTRY);
-    xa_format(path, sizeof(path), "entries/%s/skin.txt", id);
+    xa_format(path, sizeof(path), "entries/%s/skin.pss", id);
     put(xa__t, f, path, "abc");
 }
 
@@ -152,7 +152,7 @@ static const char* const expect_skin =
     "    paradise 1.2.0\n"
     "    skin_language 1\n"
     "    file images/empty.png 0 " SHA_EMPTY "\n"
-    "    file skin.txt 3 " SHA_ABC "\n"
+    "    file skin.pss 3 " SHA_ABC "\n"
     "}\n";
 
 XA_TEST(the_index_lists_entries_and_files_with_their_hashes)
@@ -270,8 +270,8 @@ XA_TEST(the_same_repo_gives_the_same_index)
     XA_REQUIRE(a.text != NULL && b.text != NULL);
     XA_CHECK_EQ_STR(a.text, b.text);
     XA_CHECK(strstr(a.text, "file a.txt") < strstr(a.text, "file b.txt"));
-    XA_CHECK(strstr(a.text, "file b.txt") < strstr(a.text, "file skin.txt"));
-    XA_CHECK(strstr(a.text, "file skin.txt") <
+    XA_CHECK(strstr(a.text, "file b.txt") < strstr(a.text, "file skin.pss"));
+    XA_CHECK(strstr(a.text, "file skin.pss") <
              strstr(a.text, "file x/y/z.txt"));
     XA_CHECK(strstr(a.text, "entry one") < strstr(a.text, "entry two"));
     xa_arena_destroy(f.arena);
@@ -485,7 +485,7 @@ XA_TEST(drafts_are_left_out_unless_theyre_what_is_checked)
         says(&r, "drafts/broken/entry.txt", "kind is skin, variant or addon"));
 
     put(xa__t, &f, "drafts/broken/entry.txt", SKIN_ENTRY);
-    put(xa__t, &f, "drafts/broken/skin.txt", "abc");
+    put(xa__t, &f, "drafts/broken/skin.pss", "abc");
     XA_REQUIRE(index_build(XA_CTX, f.arena, &o, &r) == XA_OK);
     XA_CHECK_EQ_INT(r.problem_count, 0);
     XA_CHECK_EQ_INT(r.entry_count, 2);
@@ -673,10 +673,10 @@ XA_TEST(malformed_entries_are_refused_in_place)
     make_fx(xa__t, &f);
     put(xa__t, &f, "entries/broken/entry.txt",
         "paradise_entry 1\nkind skin\nname \"x\nversion 1\n");
-    put(xa__t, &f, "entries/broken/skin.txt", "abc");
+    put(xa__t, &f, "entries/broken/skin.pss", "abc");
     put(xa__t, &f, "entries/short/entry.txt", "paradise_entry 1\nkind skin\n");
-    put(xa__t, &f, "entries/short/skin.txt", "abc");
-    put(xa__t, &f, "entries/none/skin.txt", "abc");
+    put(xa__t, &f, "entries/short/skin.pss", "abc");
+    put(xa__t, &f, "entries/none/skin.pss", "abc");
     build(xa__t, &f, &r, 0);
     XA_CHECK(r.text == NULL);
     // All three are said, not just the first.
@@ -810,7 +810,7 @@ XA_TEST(a_skin_has_a_skin_txt_and_an_entry_has_files)
     put(xa__t, &f, "entries/nofiles/entry.txt", SKIN_ENTRY);
     build(xa__t, &f, &r, 0);
     XA_CHECK_EQ_INT(r.problem_count, 2);
-    XA_CHECK(says(&r, "entries/noskin", "a skin has a skin.txt"));
+    XA_CHECK(says(&r, "entries/noskin", "a skin has a skin.pss"));
     XA_CHECK(says(&r, "entries/nofiles", "no files besides entry.txt"));
     xa_arena_destroy(f.arena);
 }

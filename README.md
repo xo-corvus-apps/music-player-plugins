@@ -31,14 +31,14 @@ version 3                 // a whole number, up by one per change
 author "someone"          // the credit CC BY-SA asks for
 for paradise              // variants and add-ons only: the skins they're for
 paradise 1.2.0            // the oldest paradise it works on
-skin_language 1           // the paradise_skin version it's written in
+skin_language 1           // the skin language's version it's written in
 ```
 
-All of them once, in any order. `for` is required for a variant and an add-on and refused on a skin. It names one skin or more, by id, each once: `for paradise paradise-phone`. `skin_language` is required for every kind, add-ons too, since their draw ops are in it. `paradise` is major.minor.patch with minor and patch under 100. `name` is 80 bytes at most and `author` 120, UTF-8, no control characters. Any other line is refused.
+All of them once, in any order. `for` is required for a variant and an add-on and refused on a skin. It names one skin or more, by id, each once: `for paradise paradise-phone`. `skin_language` is required for every kind, add-ons too, since they are written in it. `paradise` is major.minor.patch with minor and patch under 100. `name` is 80 bytes at most and `author` 120, UTF-8, no control characters. Any other line is refused.
 
-A skin has a `skin.txt`. A variant's files go in a folder for each skin `for` names, `entries/<id>/<skin>/`, holding what goes in that skin's `variants/` folder, and nothing goes outside them. paradise puts them in `variants/<skin>/` in its data folder, and a file a variant names under `variants/` is looked for there, so `image frame "variants/dusk/frame.png"` is `entries/<id>/<skin>/dusk/frame.png` here. `check` puts each folder in its skin's `variants/` folder and checks every file at its top starting `paradise_skin 1` over that skin, and there has to be one.
+A skin has a `skin.pss`. A variant's files go in a folder for each skin `for` names, `entries/<id>/<skin>/`, holding what goes in that skin's `variants/` folder, and nothing goes outside them. paradise puts them in `variants/<skin>/` in its data folder, and a file a variant names under `variants/` is looked for there, so a variant's `variants/dusk/frame.png` is `entries/<id>/<skin>/dusk/frame.png` here. `check` puts each folder in its skin's `variants/` folder and checks every `.pss` at its top over that skin, and there has to be one.
 
-An add-on's files go in a folder for each skin `for` names the same way, `entries/<id>/<skin>/`, each with an `addon.txt` at its top, and paradise puts them in `addons/<id>/<skin>/` in its data folder. `check` runs skin-check on each of those folders, which checks the add-on over that skin and each of its variants.
+An add-on's files go in a folder for each skin `for` names the same way, `entries/<id>/<skin>/`, each with an `addon.txt` at its top, and paradise puts them in `addons/<id>/<skin>/` in its data folder. `check` runs skin-check on each of those folders. paradise doesn't put add-ons on its skins right now, so skin-check only warns that it didn't check them.
 
 ## index.txt
 
@@ -55,7 +55,7 @@ entry night-shift {
     paradise 1.2.0
     skin_language 1
     file images/frame.png 5678 <128 hex digits, the SHA-512>
-    file skin.txt 1234 <128 hex digits>
+    file skin.pss 1234 <128 hex digits>
 }
 ```
 
@@ -85,8 +85,8 @@ Both scripts compile in parallel, a job to each CPU. `--serial` in the arguments
 It refuses:
 
 - an id that's a shipped skin's
-- an entry.txt that is missing or wrong, a skin with no skin.txt, an add-on with a skin's folder that has no addon.txt, an entry with no files
-- a font with no `OFL.txt` that isn't empty in its own folder. A font is a file named `.ttf`, `.otf`, `.ttc`, `.woff` or `.woff2`, or one that starts like one (`00 01 00 00`, `OTTO`, `ttcf`, `true`, `wOFF`, `wOF2`), since paradise's `font` statement loads any file name
+- an entry.txt that is missing or wrong, a skin with no skin.pss, an add-on with a skin's folder that has no addon.txt, an entry with no files
+- a font with no `OFL.txt` that isn't empty in its own folder. A font is a file named `.ttf`, `.otf`, `.ttc`, `.woff` or `.woff2`, or one that starts like one (`00 01 00 00`, `OTTO`, `ttcf`, `true`, `wOFF`, `wOF2`), since a skin's `@font` loads any file name
 - files that come to more than 1 GiB all together
 - any name above that won't do
 

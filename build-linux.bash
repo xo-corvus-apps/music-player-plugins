@@ -85,15 +85,15 @@ next_sequence()
 }
 
 # One skin's folder of a variant entry, put in that skin's variants/ folder
-# and checked over it: each file at its top that starts paradise_skin, and
-# one at least. The skin is one of paradise-skins' or another entry.
+# and checked over it: each .pss at its top, and one at least. The skin is
+# one of paradise-skins' or another entry.
 check_variant()
 {
     local id=$1 dir=$2 skin=$3 tmp=$4 base f found=0 bad=0
 
-    if [ -f "../paradise-skins/$skin/skin.txt" ]; then
+    if [ -f "../paradise-skins/$skin/skin.pss" ]; then
         base="../paradise-skins/$skin"
-    elif [ -f "entries/$skin/skin.txt" ]; then
+    elif [ -f "entries/$skin/skin.pss" ]; then
         base="entries/$skin"
     else
         echo "$dir/entry.txt: error: no skin $skin to check it over"
@@ -103,15 +103,14 @@ check_variant()
     cp -r "$base" "$tmp/$id/$skin/skin"
     mkdir -p "$tmp/$id/$skin/skin/variants"
     (cd "$dir/$skin" && tar cf - .) | tar xf - -C "$tmp/$id/$skin/skin/variants"
-    for f in "$dir/$skin"/*.txt; do
+    for f in "$dir/$skin"/*.pss; do
         [ -f "$f" ] || continue
-        head -n 1 "$f" | grep -q '^paradise_skin' || continue
         found=1
         run_exe "$skin_check" "$tmp/$id/$skin/skin/variants/$(basename "$f")" ||
             bad=1
     done
     if [ "$found" = 0 ]; then
-        echo "$dir/$skin: error: a variant has a file that starts paradise_skin 1"
+        echo "$dir/$skin: error: a variant has a .pss"
         bad=1
     fi
     return $bad

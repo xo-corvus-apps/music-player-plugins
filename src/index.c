@@ -971,9 +971,9 @@ static void gather_entry(build* b, const char* id, const dir_item* skins,
     {
         qsort(l.files, (xa_usize)l.count, sizeof(*l.files), file_compare);
     }
-    if (l.ok && rec->meta.kind == ENTRY_SKIN && !has_file(&l, "skin.txt"))
+    if (l.ok && rec->meta.kind == ENTRY_SKIN && !has_file(&l, "skin.pss"))
     {
-        problem(b, rel, 0, "a skin has a skin.txt");
+        problem(b, rel, 0, "a skin has a skin.pss");
         l.ok = XA_FALSE;
     }
     if (l.ok && rec->meta.kind != ENTRY_SKIN && rec->meta.for_ids != NULL)
