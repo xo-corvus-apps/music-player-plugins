@@ -4,6 +4,14 @@ cd /d "%~dp0"
 
 if "%XA_SYSROOT%"=="" set XA_SYSROOT=C:/msys64/mingw64
 set MAKE=%XA_SYSROOT%/bin/mingw32-make.exe
+rem Builds run one compile job a CPU, with each job's output kept together.
+rem --serial (anywhere in the arguments) or XA_JOBS=1 builds one file at a time;
+rem XA_JOBS=N sets the job count.
+if "%XA_JOBS%"=="" (set JOBS=%NUMBER_OF_PROCESSORS%) else set JOBS=%XA_JOBS%
+for %%a in (%*) do if /i "%%a"=="--serial" set JOBS=1
+set MAKEOPTS=-j%JOBS%
+rem No -Otarget here: mingw32-make 4.4 fails with "invalid output sync mutex" in
+rem the make that this makefile runs in ../xo-app.
 set CONFIG=debug
 set RUN=
 
@@ -22,7 +30,7 @@ shift
 goto args
 
 :build
-"%MAKE%" --no-print-directory -C src PLATFORM=win32 CONFIG=%CONFIG% XA_SYSROOT=%XA_SYSROOT%
+"%MAKE%" --no-print-directory %MAKEOPTS% -C src PLATFORM=win32 CONFIG=%CONFIG% XA_SYSROOT=%XA_SYSROOT%
 if errorlevel 1 exit /b 1
 if "%RUN%"=="tests" goto tests
 if "%RUN%"=="index" goto index

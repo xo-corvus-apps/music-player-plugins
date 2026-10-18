@@ -15,7 +15,7 @@ ifeq ($(OS),Windows_NT)
 SHELL := cmd.exe
 .SHELLFLAGS := /c
 XA_SYSROOT ?= C:/msys64/mingw64
-mkdir = if not exist "$(subst /,\,$1)" mkdir "$(subst /,\,$1)"
+mkdir = if not exist "$(subst /,\,$1)" mkdir "$(subst /,\,$1)" 2>nul & if exist "$(subst /,\,$1)" (ver >nul) else exit /b 1
 else
 # Cross-built elsewhere with llvm-mingw's clang first on PATH.
 ifndef XA_SYSROOT

@@ -2,6 +2,16 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# Builds run one compile job a CPU, with each job's output kept together.
+# --serial (anywhere in the arguments) or XA_JOBS=1 builds one file at a
+# time; XA_JOBS=N sets the job count.
+jobs="${XA_JOBS:-$(nproc)}"
+for arg in "$@"; do
+    if [ "$arg" = --serial ]; then jobs=1; fi
+done
+make_flags=(-j"$jobs")
+if [ "$jobs" -gt 1 ]; then make_flags+=(-Otarget); fi
+
 # win32 cross-builds for Windows with llvm-mingw and runs what it built
 # under Wine. It can go anywhere in the arguments.
 platform=linux
@@ -17,7 +27,7 @@ done
 
 make_cfg()
 {
-    make --no-print-directory -j"$(nproc)" -C src PLATFORM="$platform" \
+    make --no-print-directory "${make_flags[@]}" -C src PLATFORM="$platform" \
         CONFIG="$1"
 }
 
@@ -118,7 +128,7 @@ check_entries()
     local failed=0 dir id kind base tmp skin from
     local skin_check="$PWD/../paradise/out/$platform-debug/skin-check$exe"
 
-    make --no-print-directory -j"$(nproc)" -C ../paradise/src \
+    make --no-print-directory "${make_flags[@]}" -C ../paradise/src \
         PLATFORM="$platform" CONFIG=debug \
         "../out/$platform-debug/skin-check$exe"
     tmp=$(mktemp -d)
@@ -210,7 +220,7 @@ check_index()
 config=debug
 for arg in "$@"; do
     case "$arg" in
-    win32) ;;
+    win32 | --serial) ;;
     debug | release | test-release | asan | tsan) config="$arg" ;;
     test)
         # No sanitizers for the mingw target, so Windows runs only test.

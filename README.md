@@ -78,6 +78,8 @@ build-win32.cmd format-check
 
 `build-linux.bash` takes the same words, `win32` for a cross-build run under Wine, and `check` there also runs every skin, variant and add-on through skin-check. `check` does all of it for `drafts/` too, as if they were entries; `index` never looks there. `test` on Linux runs asan, tsan and test-release as well. Like every xo-app program the tool wants a display; `build-linux.bash` puts one up with `xvfb-desktop` when there isn't one.
 
+Both scripts compile in parallel, a job to each CPU. `--serial` in the arguments, or `XA_JOBS=1` in the environment, builds one file at a time; `XA_JOBS=N` sets the count.
+
 `index` refuses to run with anything under `entries/` that's changed, new, or ignored by git, since the index names a commit and the files have to be at it, and an ignored `Thumbs.db` would be in the index and not in the commit. The sequence number it passes with `--sequence` is one above the one in HEAD's index.txt, not the working copy's, so running it twice before committing gives the same index twice. The tool itself (`catalog-index`, in `out/<platform>-debug/`) reads the commit from `.git`, or from `--commit`. It prints each problem as `PATH:LINE: error: WHAT` and exits 1, writing nothing. Options are `--check`, `--verify`, `--list` (each entry's id, kind and skin, which `check` reads to decide what to run skin-check on), `--drafts` (read `drafts/` in place of `entries/`, with `--check` or `--list` only), `--root`, `--skins`, `--commit`, `--sequence` and `--max-total`.
 
 It refuses:
