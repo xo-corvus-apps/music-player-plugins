@@ -16,7 +16,7 @@ XA_TEST(words_blocks_and_comments)
     xa_scratch_mark m = xa_scratch_begin(XA_CTX);
     lines_node* n;
     char err[128];
-    const char* text = "paradise_index 1 // the version\n"
+    const char* text = "paradise_index 2 // the version\n"
                        "\n"
                        "name \"Night \\\"Shift\\\" \\\\ 3\"; version 3\n"
                        "entry id {\n"
@@ -27,7 +27,7 @@ XA_TEST(words_blocks_and_comments)
     XA_REQUIRE(n != NULL);
     XA_CHECK_EQ_INT(n->argc, 2);
     XA_CHECK_EQ_STR(n->words[0], "paradise_index");
-    XA_CHECK_EQ_STR(n->words[1], "1");
+    XA_CHECK_EQ_STR(n->words[1], "2");
     XA_CHECK_EQ_INT(n->line, 1);
     n = n->next;
     XA_REQUIRE(n != NULL);
@@ -76,6 +76,27 @@ XA_TEST(empty_and_comment_only_texts_have_no_statements)
     XA_CHECK(n == NULL);
     XA_CHECK(parse(xa__t, "\n// nothing\n;;\n", &n, err, sizeof(err)) == XA_OK);
     XA_CHECK(n == NULL);
+    xa_scratch_end(XA_CTX, m);
+}
+
+// paradise's reader, which the tool builds from ../paradise: a BOM is
+// passed over, and what isn't UTF-8 refused.
+XA_TEST(a_bom_is_skipped_and_text_is_utf8)
+{
+    xa_scratch_mark m = xa_scratch_begin(XA_CTX);
+    lines_node* n = NULL;
+    char err[128];
+
+    XA_REQUIRE(parse(xa__t, "\xef\xbb\xbfname \"Caf\xc3\xa9\"\n", &n, err,
+                     sizeof(err)) == XA_OK);
+    XA_REQUIRE(n != NULL);
+    XA_CHECK_EQ_STR(n->words[0], "name");
+    XA_CHECK_EQ_STR(n->words[1], "Caf\xc3\xa9");
+    n = NULL;
+    XA_CHECK(parse(xa__t, "a\nname \"\xff\"\n", &n, err, sizeof(err)) ==
+             XA_ERROR_FORMAT);
+    XA_CHECK(n == NULL);
+    XA_CHECK_EQ_STR(err, "line 1: the file isn't UTF-8");
     xa_scratch_end(XA_CTX, m);
 }
 
@@ -141,5 +162,6 @@ XA_SUITE(lines) = {
     XA_SUITE_TEST(empty_and_comment_only_texts_have_no_statements),
     XA_SUITE_TEST(malformed_texts_are_refused_with_their_line),
     XA_SUITE_TEST(nesting_too_deep_is_refused),
+    XA_SUITE_TEST(a_bom_is_skipped_and_text_is_utf8),
     XA_SUITE_END,
 };

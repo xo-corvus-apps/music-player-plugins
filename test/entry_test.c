@@ -5,7 +5,7 @@
 
 #include <string.h>
 
-#define HEAD "paradise_entry 1\n"
+#define HEAD "paradise_entry 2\n"
 
 static const char* const skin_text = HEAD "kind skin\n"
                                           "name \"Night Shift\"\n"
@@ -80,9 +80,9 @@ XA_TEST(a_variant_can_be_for_several_skins)
     xa_scratch_end(XA_CTX, m);
 }
 
-// An add-on's draw ops are in the skin language, so it says which, as a
-// variant does.
-XA_TEST(an_addon_has_a_skin_and_a_skin_language)
+// An add-on is in the skin language, so it says which, and it goes on every
+// skin, so it names none.
+XA_TEST(an_addon_has_a_skin_language_and_no_skins)
 {
     xa_scratch_mark m = xa_scratch_begin(XA_CTX);
     index_entry e;
@@ -91,16 +91,22 @@ XA_TEST(an_addon_has_a_skin_and_a_skin_language)
 
     XA_CHECK(parse(xa__t,
                    HEAD "kind addon\nname x\nversion 1\nauthor y\n"
-                        "for bliss simplex\nparadise 1.0.0\nskin_language 1\n",
+                        "paradise 1.0.0\nskin_language 1\n",
                    &e, &line, err, sizeof(err)));
     XA_CHECK(e.kind == ENTRY_ADDON);
-    XA_CHECK_EQ_STR(e.for_ids, "bliss simplex");
+    XA_CHECK(e.for_ids == NULL);
     XA_CHECK_EQ_INT(e.skin_language, 1);
     XA_CHECK(!parse(xa__t,
                     HEAD "kind addon\nname x\nversion 1\nauthor y\n"
-                         "for classic\nparadise 1.0.0\n",
+                         "paradise 1.0.0\n",
                     &e, &line, err, sizeof(err)));
     XA_CHECK_EQ_STR(err, "there's no skin_language line");
+    XA_CHECK(!parse(xa__t,
+                    HEAD "kind addon\nname x\nversion 1\nauthor y\n"
+                         "for paradise paradise-phone\nparadise 1.0.0\n"
+                         "skin_language 1\n",
+                    &e, &line, err, sizeof(err)));
+    XA_CHECK_EQ_STR(err, "for doesn't go in an add-on");
     xa_scratch_end(XA_CTX, m);
 }
 
@@ -114,9 +120,11 @@ typedef struct bad_case
 XA_TEST(malformed_entries_say_what_and_where)
 {
     static const bad_case cases[] = {
-        { "", 0, "the first line should be paradise_entry 1" },
-        { "kind skin\n", 1, "the first line should be paradise_entry 1" },
-        { "paradise_entry 2\n", 1, "paradise_entry 2 isn't a version I know" },
+        { "", 0, "the first line should be paradise_entry 2" },
+        { "kind skin\n", 1, "the first line should be paradise_entry 2" },
+        { "paradise_entry 1\n", 1,
+          "paradise_entry 1 is the old entry.txt's; this is paradise_entry 2" },
+        { "paradise_entry 3\n", 1, "paradise_entry 3 isn't a version I know" },
         { HEAD "colour red\n", 2, "unknown line: colour" },
         { HEAD "kind skin\nkind skin\n", 3, "kind is there twice" },
         { HEAD "kind song\n", 2, "kind is skin, variant or addon" },
@@ -126,7 +134,8 @@ XA_TEST(malformed_entries_say_what_and_where)
         { HEAD "name \"\"\n", 2, "name is empty" },
         { HEAD "name \" x\"\n", 2, "name has a space at either end" },
         { HEAD "author \"x\ty\"\n", 2, "author has a control character" },
-        { HEAD "author \"\xff\"\n", 2, "author isn't UTF-8" },
+        { HEAD "author \"\xff\"\n", 1, "the file isn't UTF-8" },
+        { HEAD "author \"x\001\"\n", 2, "a control character" },
         { HEAD "version 0\n", 2, "version is a whole number from 1: 0" },
         { HEAD "version 03\n", 2, "version is a whole number from 1: 03" },
         { HEAD "version 1.5\n", 2, "version is a whole number from 1: 1.5" },
@@ -234,21 +243,24 @@ typedef struct seq_case
     const char* err;
 } seq_case;
 
+// The old index.txt's text, paradise_index 1, isn't one to follow.
 XA_TEST(a_previous_index_gives_its_sequence)
 {
     static const seq_case cases[] = {
-        { "paradise_index 1\nsequence 41\ncommit abc\n", 1, 41, "" },
-        { "paradise_index 1 // v\nsequence 1\n", 1, 1, "" },
-        { "", 0, 0, "the first line should be paradise_index 1" },
-        { "paradise_index 2\nsequence 3\n", 0, 0,
-          "paradise_index 2 is a version I don't know" },
-        { "paradise_index 1\ncommit abc\n", 0, 0,
+        { "paradise_index 2\nsequence 41\ncommit abc\n", 1, 41, "" },
+        { "paradise_index 2 // v\nsequence 1\n", 1, 1, "" },
+        { "", 0, 0, "the first line should be paradise_index 2" },
+        { "paradise_index 1\nsequence 9\ncommit abc\n", 0, 0,
+          "paradise_index 1 is the old index.txt's; this is paradise_index 2" },
+        { "paradise_index 3\nsequence 3\n", 0, 0,
+          "paradise_index 3 is a version I don't know" },
+        { "paradise_index 2\ncommit abc\n", 0, 0,
           "the second line should be sequence and a whole number from 1" },
-        { "paradise_index 1\nsequence 0\n", 0, 0,
+        { "paradise_index 2\nsequence 0\n", 0, 0,
           "the second line should be sequence and a whole number from 1" },
-        { "paradise_index 1\nsequence 1000000000\n", 0, 0,
+        { "paradise_index 2\nsequence 1000000000\n", 0, 0,
           "the second line should be sequence and a whole number from 1" },
-        { "paradise_index 1\nsequence 2\nentry x {\n", 0, 0,
+        { "paradise_index 2\nsequence 2\nentry x {\n", 0, 0,
           "line 3: a { with no closing }" },
         { "garbage \"\n", 0, 0, "line 1: a string with no closing quote" },
     };
@@ -277,7 +289,7 @@ XA_SUITE(entry) = {
     XA_SUITE_TEST(a_skin_reads_every_field),
     XA_SUITE_TEST(comments_order_and_semicolons_are_free),
     XA_SUITE_TEST(a_variant_can_be_for_several_skins),
-    XA_SUITE_TEST(an_addon_has_a_skin_and_a_skin_language),
+    XA_SUITE_TEST(an_addon_has_a_skin_language_and_no_skins),
     XA_SUITE_TEST(malformed_entries_say_what_and_where),
     XA_SUITE_TEST(names_and_credits_have_limits),
     XA_SUITE_TEST(ids_are_lowercase_and_plain),

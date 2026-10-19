@@ -63,15 +63,21 @@ if exist drafts out\win32-%CONFIG%\catalog-index.exe --check --drafts --sequence
 exit /b %errorlevel%
 
 rem The sequence number the next index gets: one above the one in HEAD, so a
-rem working copy that isn't committed yet doesn't count.
+rem working copy that isn't committed yet doesn't count. Before HEAD has an
+rem index.pcat it's one above the old index.txt's, so the numbers go on.
 :sequence
 set SEQ=1
+set PREV=index.pcat
+git cat-file -e HEAD:index.pcat 2>nul
+if not errorlevel 1 goto sequence_of
+set PREV=index.txt
 git cat-file -e HEAD:index.txt 2>nul
 if errorlevel 1 exit /b 0
+:sequence_of
 set SEQ=
-for /f "tokens=2" %%s in ('git show HEAD:index.txt ^| findstr /b /c:"sequence "') do if not defined SEQ set /a SEQ=%%s+1
+for /f "tokens=2" %%s in ('git show HEAD:%PREV% ^| findstr /b /c:"sequence "') do if not defined SEQ set /a SEQ=%%s+1
 if not defined SEQ (
-    echo HEAD:index.txt has no sequence number
+    echo HEAD:%PREV% has no sequence number
     exit /b 1
 )
 exit /b 0

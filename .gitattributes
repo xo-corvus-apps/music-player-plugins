@@ -2,8 +2,8 @@
 *.cmd text eol=crlf
 # What the index hashes and signs is these bytes, so git never changes them.
 /entries/** -text
-/index.txt -text
-/index.txt.sig -text
+/index.pcat -text
+/index.pcat.sig -text
 *.png binary
 *.ttf binary
 *.otf binary

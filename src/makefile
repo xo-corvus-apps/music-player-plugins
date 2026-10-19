@@ -6,6 +6,8 @@ CONFIG ?= debug
 
 ROOT := ..
 XA := $(ROOT)/../xo-app
+# The line reader is paradise's, the one that reads what this tool writes.
+PARADISE_SRC := $(ROOT)/../paradise/src
 XA_OUT := $(XA)/out/$(PLATFORM)-$(CONFIG)
 OUT := $(ROOT)/out/$(PLATFORM)-$(CONFIG)
 OBJ := $(OUT)/obj
@@ -38,7 +40,7 @@ $(error PLATFORM must be win32 or linux)
 endif
 
 CFLAGS := -std=c89 -pedantic -Wall -Wextra -Wno-comment -MMD -MP \
-          -I$(XA)/src/inc -I.
+          -I$(XA)/src/inc -I. -I$(PARADISE_SRC)
 LDFLAGS := $(LDFLAGS_PLATFORM)
 TESTS :=
 
@@ -76,10 +78,10 @@ endif
 XA_LIB := $(XA_OUT)/libxo-app.a
 XA_TEST_LIB := $(XA_OUT)/libxo-app-test.a
 
-# The index and the line reader, shared by the tool and the tests. main.c is
-# the tool alone.
-LIB_SRC := index.c lines.c
-LIB_OBJ := $(LIB_SRC:%.c=$(OBJ)/%.o)
+# The index and paradise's line reader, shared by the tool and the tests.
+# main.c is the tool alone.
+LIB_SRC := index.c
+LIB_OBJ := $(LIB_SRC:%.c=$(OBJ)/%.o) $(OBJ)/paradise/lines.o
 MAIN_OBJ := $(OBJ)/main.o
 TEST_SRC := $(wildcard $(ROOT)/test/*.c)
 TEST_OBJ := $(TEST_SRC:$(ROOT)/test/%.c=$(OBJ)/test/%.o)
@@ -101,6 +103,10 @@ xo-app:
 $(XA_LIB) $(XA_TEST_LIB): xo-app
 
 $(OBJ)/%.o: %.c
+	@$(call mkdir,$(@D))
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(OBJ)/paradise/%.o: $(PARADISE_SRC)/%.c
 	@$(call mkdir,$(@D))
 	$(CC) $(CFLAGS) -c $< -o $@
 

@@ -1,8 +1,7 @@
-paradise_entry 1
+paradise_entry 2
 kind addon
 name "Album icons"
-version 8
+version 9
 author "xo"
-for paradise paradise-phone
 paradise 1.0.0
 skin_language 1

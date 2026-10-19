@@ -4,22 +4,21 @@
 //                   [--skins DIR] [--commit HEX] [--sequence N]
 //                   [--max-total BYTES]
 //
-// Writes DIR/index.txt, which follows the one already there, or with --check
+// Writes DIR/index.pcat, which follows the one already there, or with --check
 // only says whether it could. --verify builds it again with the sequence
-// number DIR/index.txt has and says whether the text comes out the same, for
+// number DIR/index.pcat has and says whether the text comes out the same, for
 // checking an index against the entries it was made from. --list checks the
 // entries as --check does and prints a line for each: its id, its kind, and
-// the skin it is for or "-". --drafts reads drafts/ in place of entries/,
-// with --check or --list only, since drafts never go in an index. --sequence
-// gives the sequence number, where it isn't the one above DIR/index.txt's,
-// as when that is the working copy of an index that was committed already.
-// DIR is the repo,
-// the current folder to begin with; --skins is paradise-skins, beside it to
-// begin with. --commit says what commit the files are at where the repo's
-// .git can't, and --max-total lowers the 1 GiB a catalog may hold, for trying
-// the refusal. Each problem is "PATH:LINE: error: WHAT" with PATH from DIR,
-// or "error: WHAT" with no file to point at. Exits 1 when there is one and
-// writes nothing.
+// the skins a variant is for or "-". --drafts reads drafts/ in place of
+// entries/, with --check or --list only, since drafts never go in an index.
+// --sequence gives the sequence number, where it isn't the one above
+// DIR/index.pcat's, as when that is the working copy of an index that was
+// committed already. DIR is the repo, the current folder to begin with; --skins
+// is paradise-skins, beside it to begin with. --commit says what commit the
+// files are at where the repo's .git can't, and --max-total lowers the 1 GiB a
+// catalog may hold, for trying the refusal. Each problem is "PATH:LINE: error:
+// WHAT" with PATH from DIR, or "error: WHAT" with no file to point at. Exits 1
+// when there is one and writes nothing.
 //
 // Signing is a step of its own, with xo-app's sign tool. This never
 // touches a key. Like any xo-app program it needs a display, so headless
@@ -206,8 +205,8 @@ static int run_in(xa_context* ctx, xa_arena* arena)
         if (res.size == committed_size &&
             memcmp(res.text, committed, committed_size) == 0)
         {
-            printf("%sindex.txt is what the %d entries at %s give\n", prefix,
-                   res.entry_count, res.commit);
+            printf("%s%s is what the %d entries at %s give\n", prefix,
+                   INDEX_FILE, res.entry_count, res.commit);
         }
         else
         {
@@ -236,7 +235,7 @@ static int run_in(xa_context* ctx, xa_arena* arena)
             printf("%d entries, %d files, %lld bytes; sequence %d at %s; %s\n",
                    res.entry_count, res.file_count, res.total, res.sequence,
                    res.commit,
-                   check ? "checked, nothing written" : "index.txt written");
+                   check ? "checked, nothing written" : INDEX_FILE " written");
         }
     }
     fflush(stdout);

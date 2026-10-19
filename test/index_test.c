@@ -25,7 +25,7 @@
     "f244877ea60a4cb0432ce577c31beb009c5c2c49aa2e4eadb217ad8cc09b"
 
 #define SKIN_ENTRY                                                   \
-    "paradise_entry 1\nkind skin\nname \"Night Shift\"\nversion 3\n" \
+    "paradise_entry 2\nkind skin\nname \"Night Shift\"\nversion 3\n" \
     "author \"someone\"\nparadise 1.2.0\nskin_language 1\n"
 
 typedef struct fx
@@ -67,7 +67,7 @@ static void skin(xa_test* xa__t, const fx* f, const char* id)
 {
     char path[128];
 
-    xa_format(path, sizeof(path), "entries/%s/entry.txt", id);
+    xa_format(path, sizeof(path), "entries/%s/entry.pcat", id);
     put(xa__t, f, path, SKIN_ENTRY);
     xa_format(path, sizeof(path), "entries/%s/skin.pss", id);
     put(xa__t, f, path, "abc");
@@ -112,7 +112,7 @@ XA_TEST(no_entries_is_an_index_with_none)
     XA_CHECK_EQ_INT(r.problem_count, 0);
     XA_REQUIRE(r.text != NULL);
     XA_CHECK_EQ_STR(r.text,
-                    "paradise_index 1\nsequence 1\ncommit " COMMIT "\n");
+                    "paradise_index 2\nsequence 1\ncommit " COMMIT "\n");
     XA_CHECK_EQ_INT(r.size, strlen(r.text));
     XA_CHECK_EQ_INT(r.entry_count, 0);
     XA_CHECK_EQ_INT(r.file_count, 0);
@@ -128,7 +128,7 @@ XA_TEST(no_entries_is_an_index_with_none)
 
 // The index of the repo the next test makes, in two parts since a string
 // literal can't be more than 509 bytes.
-static const char* const expect_head = "paradise_index 1\n"
+static const char* const expect_head = "paradise_index 2\n"
                                        "sequence 1\n"
                                        "commit " COMMIT "\n"
                                        "\n"
@@ -163,8 +163,8 @@ XA_TEST(the_index_lists_entries_and_files_with_their_hashes)
     make_fx(xa__t, &f);
     skin(xa__t, &f, "night-shift");
     put(xa__t, &f, "entries/night-shift/images/empty.png", "");
-    put(xa__t, &f, "entries/aaa-variant/entry.txt",
-        "paradise_entry 1\nkind variant\nname \"Dark \\\"Night\\\" \\\\\"\n"
+    put(xa__t, &f, "entries/aaa-variant/entry.pcat",
+        "paradise_entry 2\nkind variant\nname \"Dark \\\"Night\\\" \\\\\"\n"
         "version 2\nauthor \"A. Person\"\nfor classic\nparadise 1.2.0\n"
         "skin_language 1\n");
     put(xa__t, &f, "entries/aaa-variant/classic/v.txt", "abc");
@@ -224,12 +224,12 @@ XA_TEST(the_listing_names_each_entry_by_id)
 
     make_fx(xa__t, &f);
     skin(xa__t, &f, "b-skin");
-    put(xa__t, &f, "entries/c-addon/entry.txt",
-        "paradise_entry 1\nkind addon\nname x\nversion 1\nauthor a\n"
-        "for classic\nparadise 1.0.0\nskin_language 1\n");
-    put(xa__t, &f, "entries/c-addon/classic/addon.txt", "x");
-    put(xa__t, &f, "entries/a-var/entry.txt",
-        "paradise_entry 1\nkind variant; name x; version 1; author a\n"
+    put(xa__t, &f, "entries/c-addon/entry.pcat",
+        "paradise_entry 2\nkind addon\nname x\nversion 1\nauthor a\n"
+        "paradise 1.0.0\nskin_language 1\n");
+    put(xa__t, &f, "entries/c-addon/c-addon.pxt", "x");
+    put(xa__t, &f, "entries/a-var/entry.pcat",
+        "paradise_entry 2\nkind variant; name x; version 1; author a\n"
         "for simplex; paradise 1.0.0; skin_language 1\n");
     put(xa__t, &f, "entries/a-var/simplex/v.txt", "x");
     build(xa__t, &f, &r, 0);
@@ -244,7 +244,7 @@ XA_TEST(the_listing_names_each_entry_by_id)
     XA_CHECK(r.listing[1].for_ids == NULL);
     XA_CHECK_EQ_STR(r.listing[2].id, "c-addon");
     XA_CHECK_EQ_STR(index_kind_name(r.listing[2].kind), "addon");
-    XA_CHECK_EQ_STR(r.listing[2].for_ids, "classic");
+    XA_CHECK(r.listing[2].for_ids == NULL);
 
     // None while something is wrong.
     skin(xa__t, &f, "classic");
@@ -287,15 +287,15 @@ XA_TEST(the_sequence_is_one_above_the_previous_index)
     build(xa__t, &f, &r, 0);
     XA_CHECK_EQ_INT(r.sequence, 1);
 
-    put(xa__t, &f, "index.txt",
-        "paradise_index 1\nsequence 41\ncommit " COMMIT "\n");
+    put(xa__t, &f, "index.pcat",
+        "paradise_index 2\nsequence 41\ncommit " COMMIT "\n");
     build(xa__t, &f, &r, 0);
     XA_CHECK_EQ_INT(r.sequence, 42);
     XA_REQUIRE(r.text != NULL);
     XA_CHECK(strstr(r.text, "sequence 42\n") != NULL);
 
     // The index it follows can be anywhere.
-    put(xa__t, &f, "other/old.txt", "paradise_index 1\nsequence 7\n");
+    put(xa__t, &f, "other/old.txt", "paradise_index 2\nsequence 7\n");
     memset(&o, 0, sizeof(o));
     o.root = f.root;
     o.skins = f.skins;
@@ -316,8 +316,8 @@ XA_TEST(a_given_sequence_wins_over_the_previous_index)
     index_options o;
 
     make_fx(xa__t, &f);
-    put(xa__t, &f, "index.txt",
-        "paradise_index 1\nsequence 41\ncommit " COMMIT "\n");
+    put(xa__t, &f, "index.pcat",
+        "paradise_index 2\nsequence 41\ncommit " COMMIT "\n");
     memset(&o, 0, sizeof(o));
     o.root = f.root;
     o.skins = f.skins;
@@ -327,7 +327,7 @@ XA_TEST(a_given_sequence_wins_over_the_previous_index)
     XA_CHECK_EQ_INT(r.sequence, 41);
     XA_REQUIRE(r.text != NULL);
     // The index it follows isn't even read.
-    put(xa__t, &f, "index.txt", "garbage\n");
+    put(xa__t, &f, "index.pcat", "garbage\n");
     XA_REQUIRE(index_build(XA_CTX, f.arena, &o, &r) == XA_OK);
     XA_CHECK_EQ_INT(r.problem_count, 0);
     XA_CHECK(strstr(r.text, "sequence 41\n") != NULL);
@@ -342,14 +342,76 @@ XA_TEST(a_broken_previous_index_is_refused)
     index_result r;
 
     make_fx(xa__t, &f);
-    put(xa__t, &f, "index.txt", "paradise_index 1\nsequence zero\n");
+    put(xa__t, &f, "index.pcat", "paradise_index 2\nsequence zero\n");
     build(xa__t, &f, &r, 0);
     XA_CHECK(r.text == NULL);
-    XA_CHECK(says(&r, "index.txt", "no sequence to follow"));
-    put(xa__t, &f, "index.txt", "<<<<<<< HEAD\n");
+    XA_CHECK(says(&r, "index.pcat", "no sequence to follow"));
+    put(xa__t, &f, "index.pcat", "<<<<<<< HEAD\n");
     build(xa__t, &f, &r, 0);
     XA_CHECK(r.text == NULL);
     XA_CHECK(r.problem_count == 1);
+    xa_arena_destroy(f.arena);
+}
+
+// The old index.txt's text, paradise_index 1, is refused wherever it's
+// given: the first .pcat index has its sequence given.
+XA_TEST(a_txt_index_is_refused)
+{
+    fx f;
+    index_result r;
+    index_options o;
+
+    make_fx(xa__t, &f);
+    put(xa__t, &f, "index.pcat",
+        "paradise_index 1\nsequence 9\ncommit " COMMIT "\n");
+    build(xa__t, &f, &r, 0);
+    XA_CHECK(r.text == NULL);
+    XA_CHECK(says(&r, "index.pcat", "the old index.txt's"));
+
+    put(xa__t, &f, "index.txt",
+        "paradise_index 1\nsequence 9\ncommit " COMMIT "\n");
+    memset(&o, 0, sizeof(o));
+    o.root = f.root;
+    o.skins = f.skins;
+    o.commit = COMMIT;
+    o.previous = xa_path_join(f.arena, f.root, "index.txt");
+    XA_REQUIRE(index_build(XA_CTX, f.arena, &o, &r) == XA_OK);
+    XA_CHECK(r.text == NULL);
+    XA_CHECK(says(&r, NULL, "the old index.txt's"));
+
+    // Given its sequence, the index.txt beside it isn't read.
+    xa_path_delete(XA_CTX, xa_path_join(f.arena, f.root, "index.pcat"));
+    o.previous = NULL;
+    o.sequence = 10;
+    XA_REQUIRE(index_build(XA_CTX, f.arena, &o, &r) == XA_OK);
+    XA_REQUIRE(r.text != NULL);
+    XA_CHECK_EQ_STR(r.text,
+                    "paradise_index 2\nsequence 10\ncommit " COMMIT "\n");
+    xa_arena_destroy(f.arena);
+}
+
+// An entry.txt left in an entry is the old name, and isn't taken as a file
+// to install.
+XA_TEST(an_entry_txt_left_behind_is_refused)
+{
+    fx f;
+    index_result r;
+
+    make_fx(xa__t, &f);
+    skin(xa__t, &f, "night");
+    put(xa__t, &f, "entries/night/entry.txt", SKIN_ENTRY);
+    build(xa__t, &f, &r, 0);
+    XA_CHECK(r.text == NULL);
+    XA_CHECK_EQ_INT(r.problem_count, 1);
+    XA_CHECK(says(&r, "entries/night/entry.txt",
+                  "the old name: an entry's is entry.pcat now"));
+
+    // One deeper down is only a file.
+    xa_path_delete(XA_CTX,
+                   xa_path_join(f.arena, f.root, "entries/night/entry.txt"));
+    put(xa__t, &f, "entries/night/notes/entry.txt", "x");
+    build(xa__t, &f, &r, 0);
+    XA_CHECK_EQ_INT(r.problem_count, 0);
     xa_arena_destroy(f.arena);
 }
 
@@ -361,8 +423,8 @@ XA_TEST(a_variant_has_a_folder_for_each_skin_it_varies)
     index_result r;
 
     make_fx(xa__t, &f);
-    put(xa__t, &f, "entries/icons/entry.txt",
-        "paradise_entry 1\nkind variant; name x; version 1; author a\n"
+    put(xa__t, &f, "entries/icons/entry.pcat",
+        "paradise_entry 2\nkind variant; name x; version 1; author a\n"
         "for classic simplex; paradise 1.0.0; skin_language 1\n");
     put(xa__t, &f, "entries/icons/classic/icons.txt", "abc");
     put(xa__t, &f, "entries/icons/classic/icons/album.png", "");
@@ -388,8 +450,8 @@ XA_TEST(a_variant_has_a_folder_for_each_skin_it_varies)
     XA_CHECK(says(&r, "entries/icons/bliss/icons.txt", "one of: classic"));
 
     // A skin it names with no folder.
-    put(xa__t, &f, "entries/solo/entry.txt",
-        "paradise_entry 1\nkind variant; name x; version 1; author a\n"
+    put(xa__t, &f, "entries/solo/entry.pcat",
+        "paradise_entry 2\nkind variant; name x; version 1; author a\n"
         "for classic simplex; paradise 1.0.0; skin_language 1\n");
     put(xa__t, &f, "entries/solo/classic/v.txt", "x");
     build(xa__t, &f, &r, 0);
@@ -398,57 +460,58 @@ XA_TEST(a_variant_has_a_folder_for_each_skin_it_varies)
     xa_arena_destroy(f.arena);
 }
 
-// An add-on's files are in a folder for each skin it's for, as a variant's
-// are, each with an addon.txt at its top.
-XA_TEST(an_addon_has_a_folder_with_an_addon_txt_for_each_skin)
+// An add-on goes on every skin, so it names none: its <id>.pxt at its top,
+// and the rest of its files where it likes.
+XA_TEST(an_addon_has_its_pxt_at_its_top)
 {
     fx f;
     index_result r;
 
     make_fx(xa__t, &f);
-    put(xa__t, &f, "entries/icons/entry.txt",
-        "paradise_entry 1\nkind addon; name x; version 1; author a\n"
-        "for classic simplex; paradise 1.0.0; skin_language 1\n");
-    put(xa__t, &f, "entries/icons/classic/addon.txt", "abc");
-    put(xa__t, &f, "entries/icons/classic/mark.png", "");
-    put(xa__t, &f, "entries/icons/simplex/addon.txt", "abc");
+    put(xa__t, &f, "entries/icons/entry.pcat",
+        "paradise_entry 2\nkind addon; name x; version 1; author a\n"
+        "paradise 1.0.0; skin_language 1\n");
+    put(xa__t, &f, "entries/icons/icons.pxt", "abc");
+    put(xa__t, &f, "entries/icons/mark.svg", "");
+    put(xa__t, &f, "entries/icons/more/mark.png", "");
     build(xa__t, &f, &r, 0);
     XA_CHECK_EQ_INT(r.problem_count, 0);
     XA_REQUIRE(r.text != NULL);
     XA_CHECK(strstr(r.text, "    kind addon\n") != NULL);
-    XA_CHECK(strstr(r.text, "    for classic simplex\n") != NULL);
+    XA_CHECK(strstr(r.text, "    for ") == NULL);
     XA_CHECK(strstr(r.text, "    skin_language 1\n") != NULL);
-    XA_CHECK(strstr(r.text, "    file classic/mark.png 0 ") != NULL);
-    XA_CHECK(strstr(r.text, "    file simplex/addon.txt 3 ") != NULL);
+    XA_CHECK(strstr(r.text, "    file icons.pxt 3 " SHA_ABC "\n") != NULL);
+    XA_CHECK(strstr(r.text, "    file more/mark.png 0 ") != NULL);
     XA_REQUIRE(r.listing != NULL);
     XA_CHECK_EQ_STR(index_kind_name(r.listing[0].kind), "addon");
-    XA_CHECK_EQ_STR(r.listing[0].for_ids, "classic simplex");
+    XA_CHECK(r.listing[0].for_ids == NULL);
 
-    // A file at the top.
-    put(xa__t, &f, "entries/icons/loose.txt", "x");
+    // Without it, or with it in a folder.
+    put(xa__t, &f, "entries/half/entry.pcat",
+        "paradise_entry 2\nkind addon; name x; version 1; author a\n"
+        "paradise 1.0.0; skin_language 1\n");
+    put(xa__t, &f, "entries/half/classic/half.pxt", "x");
     build(xa__t, &f, &r, 0);
     XA_CHECK(r.text == NULL);
-    XA_CHECK(says(&r, "entries/icons/loose.txt",
-                  "an add-on's files go in a folder named for the skin"));
+    XA_CHECK_EQ_INT(r.problem_count, 1);
+    XA_CHECK(says(&r, "entries/half", "an add-on has its half.pxt at its top"));
 
-    // A skin's folder with no addon.txt.
-    put(xa__t, &f, "entries/half/entry.txt",
-        "paradise_entry 1\nkind addon; name x; version 1; author a\n"
-        "for classic simplex; paradise 1.0.0; skin_language 1\n");
-    put(xa__t, &f, "entries/half/classic/addon.txt", "x");
-    put(xa__t, &f, "entries/half/simplex/mark.png", "x");
-    build(xa__t, &f, &r, 0);
-    XA_CHECK(says(&r, "entries/half",
-                  "an add-on has an addon.txt in each skin's folder: simplex"));
-    XA_CHECK(!says(&r, "entries/half", "folder: classic"));
-
-    // Without its skin_language.
-    put(xa__t, &f, "entries/half/entry.txt",
-        "paradise_entry 1\nkind addon; name x; version 1; author a\n"
-        "for classic simplex; paradise 1.0.0\n");
+    // Saying which skins.
+    put(xa__t, &f, "entries/half/half.pxt", "x");
+    put(xa__t, &f, "entries/half/entry.pcat",
+        "paradise_entry 2\nkind addon; name x; version 1; author a\n"
+        "for classic; paradise 1.0.0; skin_language 1\n");
     build(xa__t, &f, &r, 0);
     XA_CHECK(
-        says(&r, "entries/half/entry.txt", "there's no skin_language line"));
+        says(&r, "entries/half/entry.pcat", "for doesn't go in an add-on"));
+
+    // Without its skin_language.
+    put(xa__t, &f, "entries/half/entry.pcat",
+        "paradise_entry 2\nkind addon; name x; version 1; author a\n"
+        "paradise 1.0.0\n");
+    build(xa__t, &f, &r, 0);
+    XA_CHECK(
+        says(&r, "entries/half/entry.pcat", "there's no skin_language line"));
     xa_arena_destroy(f.arena);
 }
 
@@ -462,12 +525,12 @@ XA_TEST(drafts_are_left_out_unless_theyre_what_is_checked)
 
     make_fx(xa__t, &f);
     skin(xa__t, &f, "night");
-    put(xa__t, &f, "drafts/broken/entry.txt", "paradise_entry 1\nkind song\n");
+    put(xa__t, &f, "drafts/broken/entry.pcat", "paradise_entry 2\nkind song\n");
     put(xa__t, &f, "drafts/broken/x.txt", "x");
-    put(xa__t, &f, "drafts/icons/entry.txt",
-        "paradise_entry 1\nkind addon; name x; version 1; author a\n"
-        "for classic; paradise 1.0.0; skin_language 1\n");
-    put(xa__t, &f, "drafts/icons/classic/addon.txt", "x");
+    put(xa__t, &f, "drafts/icons/entry.pcat",
+        "paradise_entry 2\nkind addon; name x; version 1; author a\n"
+        "paradise 1.0.0; skin_language 1\n");
+    put(xa__t, &f, "drafts/icons/icons.pxt", "x");
     build(xa__t, &f, &r, 0);
     XA_CHECK_EQ_INT(r.problem_count, 0);
     XA_CHECK_EQ_INT(r.entry_count, 1);
@@ -482,9 +545,9 @@ XA_TEST(drafts_are_left_out_unless_theyre_what_is_checked)
     XA_REQUIRE(index_build(XA_CTX, f.arena, &o, &r) == XA_OK);
     XA_CHECK_EQ_INT(r.problem_count, 1);
     XA_CHECK(
-        says(&r, "drafts/broken/entry.txt", "kind is skin, variant or addon"));
+        says(&r, "drafts/broken/entry.pcat", "kind is skin, variant or addon"));
 
-    put(xa__t, &f, "drafts/broken/entry.txt", SKIN_ENTRY);
+    put(xa__t, &f, "drafts/broken/entry.pcat", SKIN_ENTRY);
     put(xa__t, &f, "drafts/broken/skin.pss", "abc");
     XA_REQUIRE(index_build(XA_CTX, f.arena, &o, &r) == XA_OK);
     XA_CHECK_EQ_INT(r.problem_count, 0);
@@ -515,8 +578,8 @@ XA_TEST(a_shipped_skins_id_is_refused)
     XA_CHECK(says(&r, "entries/simplex", "simplex is the id of a skin"));
 
     // Any kind of entry, a variant too.
-    put(xa__t, &f, "entries/classic/entry.txt",
-        "paradise_entry 1\nkind variant\nname v\nversion 1\nauthor a\n"
+    put(xa__t, &f, "entries/classic/entry.pcat",
+        "paradise_entry 2\nkind variant\nname v\nversion 1\nauthor a\n"
         "for classic\nparadise 1.0.0\nskin_language 1\n");
     build(xa__t, &f, &r, 0);
     XA_CHECK(says(&r, "entries/classic", "classic is the id of a skin"));
@@ -651,7 +714,7 @@ XA_TEST(an_index_over_the_limit_is_refused)
     skin(xa__t, &f, "one");
     skin(xa__t, &f, "two");
     put(xa__t, &f, "entries/two/more.bin", "1234567");
-    // 3 + 3 + 7 bytes in the entries' files; entry.txt isn't one.
+    // 3 + 3 + 7 bytes in the entries' files; entry.pcat isn't one.
     build(xa__t, &f, &r, 13);
     XA_CHECK_EQ_INT(r.problem_count, 0);
     XA_CHECK_EQ_INT(r.total, 13);
@@ -671,10 +734,10 @@ XA_TEST(malformed_entries_are_refused_in_place)
     index_result r;
 
     make_fx(xa__t, &f);
-    put(xa__t, &f, "entries/broken/entry.txt",
-        "paradise_entry 1\nkind skin\nname \"x\nversion 1\n");
+    put(xa__t, &f, "entries/broken/entry.pcat",
+        "paradise_entry 2\nkind skin\nname \"x\nversion 1\n");
     put(xa__t, &f, "entries/broken/skin.pss", "abc");
-    put(xa__t, &f, "entries/short/entry.txt", "paradise_entry 1\nkind skin\n");
+    put(xa__t, &f, "entries/short/entry.pcat", "paradise_entry 2\nkind skin\n");
     put(xa__t, &f, "entries/short/skin.pss", "abc");
     put(xa__t, &f, "entries/none/skin.pss", "abc");
     build(xa__t, &f, &r, 0);
@@ -686,16 +749,16 @@ XA_TEST(malformed_entries_are_refused_in_place)
 
         for (p = r.problems; p != NULL; p = p->next)
         {
-            if (strcmp(p->path, "entries/broken/entry.txt") == 0)
+            if (strcmp(p->path, "entries/broken/entry.pcat") == 0)
             {
                 XA_CHECK_EQ_INT(p->line, 3);
             }
         }
     }
-    XA_CHECK(
-        says(&r, "entries/broken/entry.txt", "a string with no closing quote"));
-    XA_CHECK(says(&r, "entries/short/entry.txt", "there's no name line"));
-    XA_CHECK(says(&r, "entries/none/entry.txt", "no readable entry.txt"));
+    XA_CHECK(says(&r, "entries/broken/entry.pcat",
+                  "a string with no closing quote"));
+    XA_CHECK(says(&r, "entries/short/entry.pcat", "there's no name line"));
+    XA_CHECK(says(&r, "entries/none/entry.pcat", "no readable entry.pcat"));
     xa_arena_destroy(f.arena);
 }
 
@@ -805,13 +868,13 @@ XA_TEST(a_skin_has_a_skin_pss_and_an_entry_has_files)
     index_result r;
 
     make_fx(xa__t, &f);
-    put(xa__t, &f, "entries/noskin/entry.txt", SKIN_ENTRY);
+    put(xa__t, &f, "entries/noskin/entry.pcat", SKIN_ENTRY);
     put(xa__t, &f, "entries/noskin/readme.txt", "x");
-    put(xa__t, &f, "entries/nofiles/entry.txt", SKIN_ENTRY);
+    put(xa__t, &f, "entries/nofiles/entry.pcat", SKIN_ENTRY);
     build(xa__t, &f, &r, 0);
     XA_CHECK_EQ_INT(r.problem_count, 2);
     XA_CHECK(says(&r, "entries/noskin", "a skin has a skin.pss"));
-    XA_CHECK(says(&r, "entries/nofiles", "no files besides entry.txt"));
+    XA_CHECK(says(&r, "entries/nofiles", "no files besides entry.pcat"));
     xa_arena_destroy(f.arena);
 }
 
@@ -1009,8 +1072,10 @@ XA_SUITE(index) = {
     XA_SUITE_TEST(the_sequence_is_one_above_the_previous_index),
     XA_SUITE_TEST(a_given_sequence_wins_over_the_previous_index),
     XA_SUITE_TEST(a_broken_previous_index_is_refused),
+    XA_SUITE_TEST(a_txt_index_is_refused),
+    XA_SUITE_TEST(an_entry_txt_left_behind_is_refused),
     XA_SUITE_TEST(a_variant_has_a_folder_for_each_skin_it_varies),
-    XA_SUITE_TEST(an_addon_has_a_folder_with_an_addon_txt_for_each_skin),
+    XA_SUITE_TEST(an_addon_has_its_pxt_at_its_top),
     XA_SUITE_TEST(drafts_are_left_out_unless_theyre_what_is_checked),
     XA_SUITE_TEST(a_shipped_skins_id_is_refused),
     XA_SUITE_TEST(a_font_needs_an_ofl_txt_with_it),

@@ -1,0 +1,91 @@
+// On an album's icon, over the top right of its cover, and in the status bar:
+// where its music is, in green, and where its cover came from, in blue. When
+// it's the one place, a local file with its cover in its tags or a server's
+// cover from the same server, it's one mark in green going to blue. The
+// download mark and the folder are Lucide's (ISC licence, see
+// LICENSE-lucide.txt in paradise-skins). MusicBrainz, iTunes, Discogs,
+// Last.fm and Jellyfin are Simple Icons' (CC0; the logos themselves belong to
+// their owners), and Deezer's is from Simple Icons 9.0.0, the last with it.
+// A server is Jellyfin, the only one there is.
+
+@addon {
+  name: "Album icons";
+}
+
+$mark-back: #000000b4;
+$mark-green: #4cc38a;
+$mark-blue: #5aa9ff;
+$mark-both: linear(diagonal, $mark-green, $mark-blue);
+
+// On an icon each mark sits on a dark tile, so it reads on any cover. In the
+// status bar the skin draws the tiles.
+library icon badge {
+  size: 16;
+  radius: 4;
+  padding: 2;
+  icon-size: 12;
+  background: $mark-back;
+}
+
+// Where the music is.
+library icon badge.music:source-local,
+now-playing indicator.music:source-local {
+  icon: "ind_local.svg";
+  color: $mark-green;
+}
+library icon badge.music:source-server,
+now-playing indicator.music:source-server {
+  icon: "ind_jellyfin.svg";
+  color: $mark-green;
+}
+// The one place: the music's mark in both colours, and no other.
+library icon badge.music:source-local:art-tags,
+now-playing indicator.music:source-local:art-tags,
+library icon badge.music:source-server:art-server,
+now-playing indicator.music:source-server:art-server {
+  color: $mark-both;
+}
+
+// Where the cover came from.
+library icon badge.cover:art-tags,
+now-playing indicator.cover:art-tags {
+  icon: "ind_local.svg";
+}
+library icon badge.cover:art-folder,
+now-playing indicator.cover:art-folder {
+  icon: "ind_folder.svg";
+}
+library icon badge.cover:art-server,
+now-playing indicator.cover:art-server {
+  icon: "ind_jellyfin.svg";
+}
+library icon badge.cover:art-musicbrainz,
+now-playing indicator.cover:art-musicbrainz {
+  icon: "ind_musicbrainz.svg";
+}
+library icon badge.cover:art-deezer,
+now-playing indicator.cover:art-deezer {
+  icon: "ind_deezer.svg";
+}
+library icon badge.cover:art-itunes,
+now-playing indicator.cover:art-itunes {
+  icon: "ind_itunes.svg";
+}
+library icon badge.cover:art-discogs,
+now-playing indicator.cover:art-discogs {
+  icon: "ind_discogs.svg";
+}
+library icon badge.cover:art-lastfm,
+now-playing indicator.cover:art-lastfm {
+  icon: "ind_lastfm.svg";
+}
+library icon badge.cover,
+now-playing indicator.cover {
+  color: $mark-blue;
+}
+library icon badge.cover:source-local:art-tags,
+now-playing indicator.cover:source-local:art-tags,
+library icon badge.cover:source-server:art-server,
+now-playing indicator.cover:source-server:art-server {
+  icon: none;
+}

@@ -65,22 +65,33 @@ index_tool()
     run_exe "out/$platform-debug/catalog-index$exe" "$@"
 }
 
+# The sequence number an index at REV has, from its index.pcat, or before
+# there was one the old index.txt's, so the numbers go on; 0 with neither.
+sequence_at()
+{
+    local rev=$1 file seq
+    for file in index.pcat index.txt; do
+        if git cat-file -e "$rev:$file" 2> /dev/null; then
+            seq=$(git show "$rev:$file" |
+                sed -n 's/^sequence \([0-9][0-9]*\).*/\1/p' | head -n 1)
+            if [ -z "$seq" ]; then
+                echo "$rev:$file has no sequence number" >&2
+                return 1
+            fi
+            echo "$seq"
+            return 0
+        fi
+    done
+    echo 0
+}
+
 # The sequence number the next index gets: one above the one in HEAD, so the
 # working copy of an index that isn't committed yet doesn't count and
 # running this twice gives the same number.
 next_sequence()
 {
     local prev
-    if ! git cat-file -e HEAD:index.txt 2> /dev/null; then
-        echo 1
-        return 0
-    fi
-    prev=$(git show HEAD:index.txt |
-        sed -n 's/^sequence \([0-9][0-9]*\).*/\1/p' | head -n 1)
-    if [ -z "$prev" ]; then
-        echo "HEAD:index.txt has no sequence number" >&2
-        return 1
-    fi
+    prev=$(sequence_at HEAD) || return 1
     echo $((prev + 1))
 }
 
@@ -96,7 +107,7 @@ check_variant()
     elif [ -f "entries/$skin/skin.pss" ]; then
         base="entries/$skin"
     else
-        echo "$dir/entry.txt: error: no skin $skin to check it over"
+        echo "$dir/entry.pcat: error: no skin $skin to check it over"
         return 1
     fi
     mkdir -p "$tmp/$id/$skin"
@@ -119,9 +130,7 @@ check_variant()
 # Every skin, variant and add-on through paradise's skin-check, drafts as
 # well as entries. The tool says what they are, so one it accepts is never
 # skipped here. A variant is checked over each skin it's for, as
-# check_variant does; an add-on's folder for each skin is checked over that
-# skin and its variants by skin-check itself, which finds the skin by the
-# folder's name.
+# check_variant does; an add-on's .pxt over every skin in paradise-skins.
 check_entries()
 {
     local failed=0 dir id kind base tmp skin from
@@ -152,14 +161,14 @@ check_entries()
             done
             ;;
         addon)
+            # One add-on for every skin: skin-check puts its .pxt on each
+            # of paradise-skins'.
             echo "== $dir"
-            for skin in $base; do
-                run_exe "$skin_check" --skins "$PWD/../paradise-skins" \
-                    "$dir/$skin" || failed=1
-            done
+            run_exe "$skin_check" --skins "$PWD/../paradise-skins" \
+                "$dir/$id.pxt" || failed=1
             ;;
         *)
-            echo "$dir/entry.txt: error: kind '$kind' isn't one this script checks"
+            echo "$dir/entry.pcat: error: kind '$kind' isn't one this script checks"
             failed=1
             ;;
         esac
@@ -167,43 +176,38 @@ check_entries()
     return $failed
 }
 
-# index.txt, when there is one, against catalog.pub, and against the entries
-# it was made from. A commit that brings in a new index.txt is checked
-# against the files of its parent, the commit the index names; a commit that
-# leaves it alone, like a merged PR before xo builds the next, has nothing
-# new to check but the signature.
+# index.pcat, when there is one, against catalog.pub, and against the
+# entries it was made from. A commit that brings in a new index.pcat is
+# checked against the files of its parent, the commit the index names; a
+# commit that leaves it alone, like a merged PR before xo builds the next,
+# has nothing new to check but the signature.
 check_index()
 {
     local sign="$PWD/../xo-app/out/$platform-debug/tools/sign$exe"
     local parent tmp seq prev
 
-    if [ ! -f index.txt ]; then
-        echo "no index.txt yet"
+    if [ ! -f index.pcat ]; then
+        echo "no index.pcat yet"
         return 0
     fi
-    if [ ! -f catalog.pub ] || [ ! -f index.txt.sig ]; then
-        echo "index.txt: error: needs catalog.pub and index.txt.sig beside it"
+    if [ ! -f catalog.pub ] || [ ! -f index.pcat.sig ]; then
+        echo "index.pcat: error: needs catalog.pub and index.pcat.sig beside it"
         return 1
     fi
-    run_exe "$sign" verify catalog.pub index.txt || return 1
+    run_exe "$sign" verify catalog.pub index.pcat || return 1
     if ! git rev-parse -q --verify HEAD~1 > /dev/null; then
-        echo "no parent commit, so no entries to build index.txt from again"
+        echo "no parent commit, so no entries to build index.pcat from again"
         return 0
     fi
-    if git diff --quiet HEAD~1 HEAD -- index.txt; then
-        echo "index.txt is the parent's"
+    if git diff --quiet HEAD~1 HEAD -- index.pcat; then
+        echo "index.pcat is the parent's"
         return 0
     fi
     parent=$(git rev-parse HEAD~1)
-    seq=$(sed -n 's/^sequence \([0-9][0-9]*\).*/\1/p' index.txt | head -n 1)
-    if git cat-file -e "HEAD~1:index.txt" 2> /dev/null; then
-        prev=$(git show "HEAD~1:index.txt" |
-            sed -n 's/^sequence \([0-9][0-9]*\).*/\1/p' | head -n 1)
-    else
-        prev=0
-    fi
+    seq=$(sed -n 's/^sequence \([0-9][0-9]*\).*/\1/p' index.pcat | head -n 1)
+    prev=$(sequence_at HEAD~1) || return 1
     if [ "$seq" != "$((prev + 1))" ]; then
-        echo "index.txt: error: sequence $seq doesn't follow the parent's $prev"
+        echo "index.pcat: error: sequence $seq doesn't follow the parent's $prev"
         return 1
     fi
     tmp=$(mktemp -d)
@@ -211,7 +215,7 @@ check_index()
     mkdir "$tmp/repo"
     { git archive "$parent" entries 2> /dev/null | tar xf - -C "$tmp/repo"; } ||
         true
-    cp index.txt "$tmp/repo/"
+    cp index.pcat "$tmp/repo/"
     index_tool --verify --root "$tmp/repo" --skins "$PWD/../paradise-skins" \
         --commit "$parent"
 }

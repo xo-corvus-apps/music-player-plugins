@@ -53,7 +53,7 @@ jobs:
       # The index tool over the repo and its drafts, refusing what it
       # refuses, then every skin, variant and add-on, entry or draft,
       # through paradise's skin-check. When there's
-      # an index.txt, its signature against catalog.pub, and a new one built
+      # an index.pcat, its signature against catalog.pub, and a new one built
       # again from the entries of its parent commit. Nothing is written.
       - name: Index and entries
         if: always()
