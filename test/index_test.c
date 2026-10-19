@@ -799,7 +799,7 @@ XA_TEST(paths_that_are_too_long_or_too_deep_are_refused)
     xa_arena_destroy(f.arena);
 }
 
-XA_TEST(a_skin_has_a_skin_txt_and_an_entry_has_files)
+XA_TEST(a_skin_has_a_skin_pss_and_an_entry_has_files)
 {
     fx f;
     index_result r;
@@ -1021,7 +1021,7 @@ XA_SUITE(index) = {
     XA_SUITE_TEST(an_entry_is_a_folder_with_a_plain_id),
     XA_SUITE_TEST(file_names_that_wont_install_everywhere_are_refused),
     XA_SUITE_TEST(paths_that_are_too_long_or_too_deep_are_refused),
-    XA_SUITE_TEST(a_skin_has_a_skin_txt_and_an_entry_has_files),
+    XA_SUITE_TEST(a_skin_has_a_skin_pss_and_an_entry_has_files),
     XA_SUITE_TEST(the_commit_comes_from_the_repos_git_folder),
     XA_SUITE_TEST(a_commit_is_hex_and_the_right_length),
     XA_SUITE_TEST(without_paradise_skins_nothing_is_checked),

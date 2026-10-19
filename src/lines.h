@@ -5,7 +5,7 @@
 #include <xo-app/xa_result.h>
 #include <xo-app/xa_types.h>
 
-// The skin file's line format, read into a tree: statements of words, each
+// The catalog's line format, read into a tree: statements of words, each
 // a bare word or a "quoted string", ending at a newline or a ';', with an
 // optional { block } of statements after the words. '//' starts a comment
 // where a word could start. Inside a string only \" and \\ escape.

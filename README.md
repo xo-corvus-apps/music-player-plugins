@@ -21,7 +21,7 @@ File and folder names in an entry are letters, digits, `.`, `_` and `-`, up to 6
 
 ## entry.txt
 
-The skin file's line format, so the same reader does both.
+The same line format as index.txt, so the same reader does both.
 
 ```
 paradise_entry 1
