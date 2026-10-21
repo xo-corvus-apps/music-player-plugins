@@ -14,6 +14,8 @@
 
 #define INDEX_VERSION 2
 #define ENTRY_VERSION 2
+// Paradise's catalog.c keeps the same limits to read what this writes; the
+// paradise tests run each at its edge through both.
 #define MAX_ID 48
 #define MAX_COMPONENT 64
 #define MAX_PATH 160

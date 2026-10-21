@@ -83,6 +83,9 @@ XA_TEST_LIB := $(XA_OUT)/libxo-app-test.a
 LIB_SRC := index.c
 LIB_OBJ := $(LIB_SRC:%.c=$(OBJ)/%.o) $(OBJ)/paradise/lines.o
 MAIN_OBJ := $(OBJ)/main.o
+# The tests also run what the tool writes through paradise's catalog.
+PARADISE_TEST_OBJ := $(OBJ)/paradise/catalog.o $(OBJ)/paradise/update.o \
+    $(OBJ)/paradise/json.o
 TEST_SRC := $(wildcard $(ROOT)/test/*.c)
 TEST_OBJ := $(TEST_SRC:$(ROOT)/test/%.c=$(OBJ)/test/%.o)
 
@@ -117,11 +120,11 @@ $(OBJ)/test/%.o: $(ROOT)/test/%.c
 $(OUT)/catalog-index$(EXE): $(MAIN_OBJ) $(LIB_OBJ) xo-app
 	$(CC) $(LDFLAGS) $(MAIN_OBJ) $(LIB_OBJ) $(XA_LIB) $(SYSLIBS) -o $@
 
-$(OUT)/tests$(EXE): $(TEST_OBJ) $(LIB_OBJ) xo-app
-	$(CC) $(LDFLAGS) $(TEST_OBJ) $(LIB_OBJ) $(XA_TEST_LIB) $(XA_LIB) \
+$(OUT)/tests$(EXE): $(TEST_OBJ) $(LIB_OBJ) $(PARADISE_TEST_OBJ) xo-app
+	$(CC) $(LDFLAGS) $(TEST_OBJ) $(LIB_OBJ) $(PARADISE_TEST_OBJ) $(XA_TEST_LIB) $(XA_LIB) \
 	    $(SYSLIBS) -o $@
 
--include $(LIB_OBJ:.o=.d) $(MAIN_OBJ:.o=.d) $(TEST_OBJ:.o=.d)
+-include $(LIB_OBJ:.o=.d) $(MAIN_OBJ:.o=.d) $(TEST_OBJ:.o=.d) $(PARADISE_TEST_OBJ:.o=.d)
 
 FORMAT_FILES := $(wildcard *.c *.h $(ROOT)/test/*.c $(ROOT)/test/*.h)
 
