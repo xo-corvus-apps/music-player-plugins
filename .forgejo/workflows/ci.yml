@@ -2,6 +2,13 @@ on:
   push:
   workflow_dispatch:
 
+# A newer push to a ref cancels the older run still going on it. A manual
+# dispatch gets a group of its own, so it neither cancels a push's run nor
+# gets cancelled by one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
 # The index tool is built on ../xo-app and checks entries with ../paradise's
 # skin-check and the ids in ../paradise-skins, so each job checks all four
 # out side by side: paradise-plugins at the pushed commit, the others at the
