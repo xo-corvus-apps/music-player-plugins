@@ -7,7 +7,7 @@ on:
 # gets cancelled by one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # The index tool is built on ../xo-app and checks entries with ../paradise's
 # skin-check and the ids in ../paradise-skins, so each job checks all four
