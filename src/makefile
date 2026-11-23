@@ -28,7 +28,8 @@ endif
 CC := clang --target=x86_64-w64-windows-gnu --sysroot=$(XA_SYSROOT)
 LDFLAGS_PLATFORM := -fuse-ld=lld
 EXE := .exe
-SYSLIBS := -luser32 -lgdi32 -lwinmm -lshell32 -lole32 -luuid -lopengl32 -lwinhttp
+SYSLIBS := -luser32 -lgdi32 -lwinmm -lshell32 -lole32 -luuid -lopengl32 -lwinhttp \
+           -lcrypt32 -lbcrypt -lws2_32 -liphlpapi -lsecur32
 else ifeq ($(PLATFORM),linux)
 CC := clang
 LDFLAGS_PLATFORM := -fuse-ld=lld
@@ -84,8 +85,7 @@ LIB_SRC := index.c
 LIB_OBJ := $(LIB_SRC:%.c=$(OBJ)/%.o) $(OBJ)/paradise/lines.o
 MAIN_OBJ := $(OBJ)/main.o
 # The tests also run what the tool writes through paradise's catalog.
-PARADISE_TEST_OBJ := $(OBJ)/paradise/catalog.o $(OBJ)/paradise/update.o \
-    $(OBJ)/paradise/json.o
+PARADISE_TEST_OBJ := $(OBJ)/paradise/catalog.o $(OBJ)/paradise/update.o
 TEST_SRC := $(wildcard $(ROOT)/test/*.c)
 TEST_OBJ := $(TEST_SRC:$(ROOT)/test/%.c=$(OBJ)/test/%.o)
 
