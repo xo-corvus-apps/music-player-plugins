@@ -253,6 +253,26 @@ XA_TEST(the_listing_names_each_entry_by_id)
     xa_arena_destroy(f.arena);
 }
 
+XA_TEST(an_addon_with_only_its_pxt_is_indexed)
+{
+    fx f;
+    index_result r;
+
+    make_fx(xa__t, &f);
+    put(xa__t, &f, "entries/playing-from/entry.pcat",
+        "paradise_entry 2\nkind addon\nname \"Playing from\"\nversion 1\n"
+        "author xo\nparadise 1.0.0\nskin_language 1\n");
+    put(xa__t, &f, "entries/playing-from/playing-from.pxt",
+        "@addon { name: \"Playing from\"; }\n");
+    build(xa__t, &f, &r, 0);
+    XA_CHECK_EQ_INT(r.problem_count, 0);
+    XA_REQUIRE(r.text != NULL);
+    XA_CHECK(strstr(r.text, "entry playing-from {\n    kind addon\n") != NULL);
+    XA_CHECK(strstr(r.text, "    name \"Playing from\"\n") != NULL);
+    XA_CHECK(strstr(r.text, "    file playing-from.pxt ") != NULL);
+    xa_arena_destroy(f.arena);
+}
+
 XA_TEST(the_same_repo_gives_the_same_index)
 {
     fx f;
@@ -1068,6 +1088,7 @@ XA_SUITE(index) = {
     XA_SUITE_TEST(the_index_lists_entries_and_files_with_their_hashes),
     XA_SUITE_TEST(a_big_file_hashes_to_the_known_value),
     XA_SUITE_TEST(the_listing_names_each_entry_by_id),
+    XA_SUITE_TEST(an_addon_with_only_its_pxt_is_indexed),
     XA_SUITE_TEST(the_same_repo_gives_the_same_index),
     XA_SUITE_TEST(the_sequence_is_one_above_the_previous_index),
     XA_SUITE_TEST(a_given_sequence_wins_over_the_previous_index),

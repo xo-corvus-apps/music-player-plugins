@@ -1,0 +1,8 @@
+// Draws nothing. It is the switch for paradise's "Playing from" line, where
+// the track playing comes from and how its sound is kept: paradise has the
+// line built in, and shows it only while this add-on is downloaded and on. Its
+// Off, On and Auto choice is on the add-on's own page on the plugins page.
+
+@addon {
+  name: "Playing from";
+}

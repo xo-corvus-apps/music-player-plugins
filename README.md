@@ -40,6 +40,8 @@ A skin has a `skin.pss`. A variant's files go in a folder for each skin `for` na
 
 An add-on goes on every skin, drawing only into the places a skin keeps for it, so it has one `<id>.pxt` at its top and its pictures wherever it likes. paradise puts them in `addons/<id>/` in its data folder. `check` runs skin-check on the `.pxt` over each skin in paradise-skins.
 
+An add-on can draw nothing: `playing-from` is a `.pxt` with only its `@addon` block, the switch for a line paradise has built in. paradise shows the line only while the add-on is downloaded and on, so nothing in it runs and it reaches nowhere.
+
 ## index.pcat
 
 ```
