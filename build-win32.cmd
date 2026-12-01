@@ -51,21 +51,23 @@ for /f %%i in ('git status --porcelain --untracked-files=all --ignored -- entrie
 )
 call :sequence
 if errorlevel 1 exit /b 1
-out\win32-%CONFIG%\catalog-index.exe --sequence %SEQ%
+out\win32-%CONFIG%\catalog-index.exe --commit %COMMIT% --sequence %SEQ%
 exit /b %errorlevel%
 
 :check
 call :sequence
 if errorlevel 1 exit /b 1
-out\win32-%CONFIG%\catalog-index.exe --check --sequence %SEQ%
+out\win32-%CONFIG%\catalog-index.exe --check --commit %COMMIT% --sequence %SEQ%
 if errorlevel 1 exit /b 1
-if exist drafts out\win32-%CONFIG%\catalog-index.exe --check --drafts --sequence %SEQ%
+if exist drafts out\win32-%CONFIG%\catalog-index.exe --check --drafts --commit %COMMIT% --sequence %SEQ%
 exit /b %errorlevel%
 
 rem The sequence number the next index gets: one above the one in HEAD, so a
 rem working copy that isn't committed yet doesn't count. Before HEAD has an
 rem index.pcat it's one above the old index.txt's, so the numbers go on.
 :sequence
+rem The tool reads HEAD from a .git folder, which a worktree doesn't have.
+for /f %%c in ('git rev-parse HEAD') do set COMMIT=%%c
 set SEQ=1
 set PREV=index.pcat
 git cat-file -e HEAD:index.pcat 2>nul
