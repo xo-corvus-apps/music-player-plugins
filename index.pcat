@@ -1,6 +1,6 @@
 paradise_index 2
-sequence 10
-commit 353062d597f04e855447283e1aeb73c873bd171e
+sequence 11
+commit f3e28b047098f498120414b9c5dec830bf5fc7c2
 
 entry album-icons {
     kind addon
@@ -18,4 +18,14 @@ entry album-icons {
     file ind_lastfm.svg 790 59fcbab1e4cbdb63e014479fe65e54749239ff6450faee0c7cb4b3d4572a4d491d447ce36b0738febbcf97874cd489ed60c3aa113d782c787f3c558ba40d08b6
     file ind_local.svg 229 66c9ec9bfacc513018ba134ce591bd2c0f1f745d6f23d86e392f179fb11563446a086aa4f0f96a501258c249da2893f0dad689bedbd3c79d27aa2d7bb4ce1554
     file ind_musicbrainz.svg 2693 f0d77192b47e21747c88adf4791b8279d048b48f7f86294cf8fcc7f9494eb63d8f636663321faa48772c1731f1df6d4c5fa8f59d486b2a2c77afd5a026157b23
+}
+
+entry playing-from {
+    kind addon
+    name "Playing from"
+    version 1
+    author "xo"
+    paradise 1.0.0
+    skin_language 1
+    file playing-from.pxt 345 bf5df78e713e71e9b5cafad8f6cc8d46ea41ec7fc5fb5efb3655506b0349f3ac12281bfc99f66c233bc80e6a09e0c5ecad75c3fb1b829ea83db063245dae4b9a
 }
