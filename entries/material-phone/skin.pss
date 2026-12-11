@@ -36,7 +36,7 @@
 }
 
 // Roboto Flex, three cuts made from the variable font by
-// paradise-skins/tools/cut-roboto-flex.py: regular for the small words, bold
+// paradise-plugins/tools/cut-roboto-flex.py: regular for the small words, bold
 // for increased bold text, black for the big ones. A stand-in for the weights.
 @font roboto-flex "fonts/roboto-flex-regular.ttf";
 @font roboto-flex-bold "fonts/roboto-flex-bold.ttf";
