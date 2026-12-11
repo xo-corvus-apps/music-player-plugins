@@ -111,6 +111,8 @@ Every entry is CC BY-SA 4.0, the same as paradise-skins, licensed in by its auth
 
 Send an entry as a PR.
 
+`material-phone` is a skin, the Material look for the phone, written on its own and not on top of paradise-phone. Its `fonts/` has Roboto Flex cut into three static weights with `tools/cut-roboto-flex.py` in paradise-skins, with the font's `OFL.txt`; its icons are Lucide, ISC, with the licence beside them.
+
 ## Warnings
 
 - An add-on only draws, into a row's badge, an icon's badge and the status bar. Plugins that do more than that are built into paradise and aren't in the catalog.

@@ -1,0 +1,2062 @@
+// A skin for a phone with a Material look: Roboto Flex, the cover's tonal scheme
+// for the containers, keys and chips, and containers that are see-through over
+// the cover's haze. A separate skin, downloaded from the catalog: it is
+// written on its own, not on paradise-phone's, and paradise's two skins are as
+// they were. Its pages are arranged as paradise-phone's are (layout:
+// paradise-phone is the app's), so its areas and sizes follow that skin's.
+//
+// Every value here that is a look is a stand-in for xo to set, not a decision:
+// the skin's id and name, the weights and sizes of the five type roles, the
+// scheme tokens' declared colours, how see-through the containers are
+// ($card and the rest), the state layers' strengths ($hover-layer,
+// $press-layer, $focus-layer), the haze numbers (paradise-phone's, kept) and
+// every colour not from the scheme ($badge-back, $hidden, $hidden-dim, $lift).
+// Not here yet, because the app can't do them yet: the shapes (rounded corners
+// of the Material scale, shaped keys and covers, a shape that morphs) and the
+// Material look of settings, menus and sheets, which are paradise's own.
+//
+// The icons are Lucide's (ISC licence, see icons/LICENSE-lucide.txt), a
+// stand-in for question 9 of the Material plan. The font is Roboto Flex, under
+// the SIL OFL 1.1, cut to static instances (fonts/OFL.txt).
+
+@skin {
+  name: "Material phone";
+  layout: paradise-phone;
+  kind: smooth;
+  // The page 450 ms, the line 30 behind and 435 long, the title 60 behind and
+  // 420 long, the arrows 300: xo's times for this style, as paradise-phone has
+  // them.
+  transition: staggered-slide;
+  cover-pixels: 1024;
+  album-names: original;
+  // The tonal scheme from the cover, as the $scheme-* tokens below. A stand-in
+  // name, the language's.
+  cover-colors: scheme;
+  language: 1;
+}
+
+// Roboto Flex, three cuts made from the variable font by
+// paradise-skins/tools/cut-roboto-flex.py: regular for the small words, bold
+// for increased bold text, black for the big ones. A stand-in for the weights.
+@font roboto-flex "fonts/roboto-flex-regular.ttf";
+@font roboto-flex-bold "fonts/roboto-flex-bold.ttf";
+@font roboto-flex-black "fonts/roboto-flex-black.ttf";
+
+// The five type roles. Sizes are paradise-phone's, a stand-in.
+$body: roboto-flex 15;
+$small: roboto-flex 13;
+$tiny: roboto-flex 12;
+$title: roboto-flex-black 28;
+$head: roboto-flex-black 25;
+
+// The scheme's roles as this skin says them where the app has none: with no
+// cover, and under increased contrast. While there is a cover they are the
+// cover's. A neutral blue, a stand-in; each ink reads 4.5 to 1 on its role,
+// the outline and the primary 3 to 1 on the surface.
+$scheme-primary: #2f5fb3;
+$scheme-on-primary: #ffffff;
+$scheme-primary-container: #d9e2ff;
+$scheme-on-primary-container: #001945;
+$scheme-secondary-container: #dde1f1;
+$scheme-on-secondary-container: #161b2c;
+$scheme-surface: #f9f9ff;
+$scheme-on-surface: #191b20;
+$scheme-on-surface-variant: #44474f;
+$scheme-outline: #74777f;
+
+// What the shared tokens are, from the roles. There are two inks, so $soft and
+// $dim are one. Stand-ins.
+$bg: $scheme-surface;
+$panel: $scheme-surface;
+$text: $scheme-on-surface;
+$soft: $scheme-on-surface-variant;
+$dim: $scheme-on-surface-variant;
+$rule: $scheme-outline 40%;
+$track: $scheme-outline 40%;
+$select: $scheme-secondary-container;
+$key: $scheme-secondary-container;
+$on-key: $scheme-on-secondary-container;
+$key-down: $scheme-primary-container;
+$thumb: $scheme-outline;
+$highlight: $scheme-primary 35%;
+$wait: $scheme-secondary-container 60%;
+$wait-fill: $scheme-primary-container;
+$badge-back: #000000b4;
+
+// The accent: the primary, flat. Lines, rings and bare fills use it; a fill
+// with words or a glyph on it is a container, with its own ink.
+$accent: $scheme-primary;
+// What xo-app's own parts take for a fill under words (the view chip that's
+// shown) and the ink on it: the primary container and its ink. A fill style,
+// $fill-dark or $fill-bright, is what makes $on-accent the skin's own and not
+// the cover pair's; the numbers are paradise-phone's and only that matters.
+$accent-fill: $scheme-primary-container;
+$on-accent: $scheme-on-primary-container;
+$fill-dark: 25%;
+$fill-bright: 80%;
+
+$pad: 20;
+$sp: 12;
+
+// Either side of a page's middle column, as paradise-phone's.
+$side: ((window.width - window.height) / 2);
+$tall: (min(1, max(0, window.height - 599)));
+$header-h: (38 + $head.line);
+$length-w: (20 + 36 * text-scale);
+$more-w: (min(40, max(0, window.width - 240)) * more-keys);
+$bar: 4;
+$sheet-radius: 28;
+
+// The visualizers' bars, as paradise-phone's.
+$bars-end: $bar;
+$bars-tip: 3;
+$bars-tip-strength: 50%;
+$bars-blur: 2;
+$bars-zoom-strength: 6%;
+$bars-shadow-x: 3;
+$bars-shadow-y: 3;
+$bars-shadow-blur: 5;
+$bars-shadow-darker: 40%;
+$bars-shadow-alpha: 90%;
+$bars-light-opacity: 100%;
+$mini-shadow-alpha: 20%;
+$mini-viz: 25%;
+
+$float: 16;
+
+// Containers over the haze: the surface, see-through. The amounts are
+// stand-ins (the mockup said about 60%), and the numbers to change.
+$card: $scheme-surface 60%;
+$glass: $scheme-surface 60%;
+$glass-edge: $scheme-outline 50%;
+// A chip: the second container, see-through.
+$chip: $scheme-secondary-container 92%;
+
+// State layers, the ink at a strength over what's under it: under a mouse, on
+// a press and where the keys are. Stand-ins; Material's token sets differ
+// (8, 12 and 12 in one, 8, 10 and 10 in another).
+$hover-layer: $text 8%;
+$press-layer: $text 12%;
+$focus-layer: $text 12%;
+
+// Select mode's island, turned: opaque, over the rows, a step off the page by
+// its shadow in the light.
+$island: $scheme-surface;
+$lift: #00000026;
+
+// What the user hid, shown with Show hidden on: an indigo tint on its words and
+// a paler one on its second lines. paradise-phone's, a stand-in.
+$hidden: #2e3d7a;
+$hidden-dim: #56608f;
+
+@dark {
+  $scheme-primary: #aec6ff;
+  $scheme-on-primary: #002d6c;
+  $scheme-primary-container: #1f4a97;
+  $scheme-on-primary-container: #d9e2ff;
+  $scheme-secondary-container: #3f4659;
+  $scheme-on-secondary-container: #dde1f1;
+  $scheme-surface: #111318;
+  $scheme-on-surface: #e2e2e9;
+  $scheme-on-surface-variant: #c4c6d0;
+  $scheme-outline: #8e9099;
+  $lift: #00000000;
+  $hidden: #a5b1ec;
+  $hidden-dim: #7f88b8;
+
+  // The haze's dark numbers. Its ink, white here and black in the light, is
+  // the app's: $text, $soft, $dim and $track on now playing, but for $dim.
+  now-playing {
+    haze: saturation 20 value -25 calm -70;
+    $dim: #ffffffcc;
+  }
+  queue {
+    haze: saturation 20 value -25 calm -70 zones all;
+    $rule: #ffffff26;
+  }
+  lyrics {
+    haze: saturation 20 value -25 calm -70 zones all;
+  }
+  library {
+    haze: saturation 20 value -25 calm -70 zones all;
+  }
+  mini-player {
+    haze: saturation 20 value -25 calm -70 zones all;
+  }
+}
+
+// ---------------------------------------------------------------- shared
+
+// A page's header, paradise-phone's: the name in the middle in capitals in a
+// 56 high band, over a short line of the primary. The app puts the arrows and
+// the X at the sides; under a finger or a mouse they have a state layer, a
+// disc of the ink at a low strength.
+$header-turned: (22 + 16 * $tall + $head.line);
+header {
+  label {
+    height: (26 + $head.line);
+    font: $head;
+    text-transform: uppercase;
+    align: center;
+    landscape {
+      height: (10 + 16 * $tall + $head.line);
+    }
+  }
+  line {
+    size: 36 3;
+    radius: 1;
+    background: $scheme-primary;
+    anchor: label bottom center;
+    margin: 0 0 6 0;
+  }
+  back, forward, close, action {
+    icon-size: 23;
+    color: $text;
+    radius: 50%;
+  }
+  back { icon: "icons/chevron-left.svg"; }
+  forward { icon: "icons/chevron-right.svg"; }
+  close { icon: "icons/x.svg"; }
+  back:hover, forward:hover, close:hover, action:hover {
+    background: $hover-layer;
+  }
+  back:pressed, forward:pressed, close:pressed, action:pressed {
+    background: $press-layer;
+  }
+  back:focused, forward:focused, close:focused, action:focused {
+    background: $focus-layer;
+  }
+}
+
+scrollbar {
+  width: 44;
+}
+
+// A list's row: a rule under it short of the margins, and a state layer on a
+// press, under a mouse and where the keys are. What's playing has the
+// primary's line at its left.
+row {
+  border-bottom: 1 $rule inset $pad;
+}
+row:hover {
+  background: $hover-layer;
+}
+row:pressed {
+  background: $press-layer;
+}
+row:focused {
+  background: $focus-layer;
+}
+row:current::before {
+  width: 3;
+  radius: 1;
+  background: $scheme-primary;
+  margin: 12 0;
+}
+
+insert {
+  height: 2;
+  radius: 1;
+  background: $accent;
+}
+
+// Where the sleep timer would end: a band across the list in the primary, its
+// moon at the middle.
+sleep-bar {
+  height: 20;
+  background: $scheme-primary;
+  icon-size: 14;
+  color: $scheme-on-primary;
+  align: center;
+}
+
+sleep-more {
+  height: 32;
+  font: $small;
+  color: $dim;
+  icon-size: 14;
+  align: center;
+  overflow: ellipsis;
+}
+
+// ---------------------------------------------------------------- now playing
+
+// The cover's haze behind everything, its light numbers, and the page as
+// paradise-phone arranges it: a large cover over the song, the seek bar, the
+// time, where it comes from and the keys. See paradise-phone for what each
+// area is for.
+now-playing {
+  background: haze;
+  haze: saturation 15 value 30 calm 70;
+  // The dim ink here is the haze's at 80% and not the app's 60%, as
+  // paradise-phone has it, for the ratio over the haze on most covers.
+  $dim: #000000cc;
+  upright-from: 600;
+  areas:
+    ".           header      ."           ($header-h)
+    "station-name station-name station-name"  auto
+    "playing-on  playing-on  playing-on"  auto
+    ".           .           ."           fill
+    ".           cover       ."           fit
+    ".           nothing     ."           auto
+    ".           .           ."           fill
+    ".           info        ."           auto
+    ".           seek        ."           36
+    ".           time        ."           auto
+    ".           source      ."           auto
+    ".           transport   ."           auto
+    "foot        foot        foot"        auto
+    / ($side) fill ($side);
+
+  landscape {
+    $header-h: $header-turned;
+    $room: (now-playing.width - window.height - 8);
+    $key: (40 + ($room - 212) / 8);
+    $key-play: (52 + ($room - 212) / 4);
+    $key-gap: 0;
+    $key-margin: 0;
+    areas:
+      "cover  header     header"     ($header-h)
+      "cover  station-name station-name" auto
+      "cover  playing-on playing-on" auto
+      "cover  .          ."          fill
+      "cover  nothing    nothing"    auto
+      "cover  info       info"       auto
+      "cover  seek       seek"       36
+      "cover  time       time"       auto
+      "cover  source     source"     auto
+      "cover  transport  transport"  auto
+      "cover  foot       foot"       auto
+      / square fill auto;
+    cover {
+      margin: $pad;
+      max-width: (width / 2);
+      max-height: $cover-most;
+      min-height: 0;
+      align: center;
+    }
+    header, station-name, playing-on {
+      margin: 0 0 0 (-$pad);
+    }
+    info, seek {
+      margin: 0 $pad 0 0;
+    }
+    time {
+      padding: 0;
+      margin: 4 ($pad + 7) 0 7;
+    }
+    time:station {
+      margin: 4 ($pad + 7) 0 0;
+    }
+    total {
+      padding: 0 16 8 24;
+    }
+    source {
+      margin: 0 $pad 4 0;
+    }
+    transport {
+      margin: $sp 8 0 0;
+      min-width: 212;
+    }
+  }
+
+  // With nothing queued: the words and the keys that play the library, Play
+  // all in the primary container and Shuffle play all in the chips' tone.
+  nothing {
+    margin: 0 0 $sp 0;
+    gap: $sp;
+    areas:
+      "words"        auto
+      "play-all"     (20 + $small.line)
+      "shuffle-all"  (20 + $small.line);
+    words {
+      font: $body;
+      color: $soft;
+      align: center top;
+      overflow: wrap 4;
+      margin: 0 0 $sp 0;
+    }
+    play-all, shuffle-all {
+      width: (220 * text-scale);
+      max-width: 100%;
+      padding: 0 16;
+      radius: 50%;
+      font: $small;
+      align: center;
+    }
+    play-all {
+      background: $scheme-primary-container;
+      color: $scheme-on-primary-container;
+    }
+    shuffle-all {
+      background: $chip;
+      color: $scheme-on-secondary-container;
+    }
+    play-all::after, shuffle-all::after {
+      radius: 50%;
+    }
+    play-all:hover::after, shuffle-all:hover::after {
+      background: $hover-layer;
+    }
+    play-all:pressed::after, shuffle-all:pressed::after {
+      background: $press-layer;
+    }
+    play-all:focused::after, shuffle-all:focused::after {
+      background: $focus-layer;
+    }
+  }
+
+  $song-gap: 6;
+  $chips-least: 210;
+
+  $key: (44 + (window.width - 240) / 15);
+  $key-play: (56 + (window.width - 240) / 6);
+  $key-gap: ((window.width - 240) / 10);
+  $key-margin: (2 + (window.width - 240) / 12);
+
+  // The most a cover's edge is, a stand-in as paradise-phone's.
+  $cover-most: 560;
+
+  cover {
+    aspect: 1;
+    min-height: 120;
+    max-width: $cover-most;
+    give-way: 64;
+    margin: $sp $pad;
+    align: center top;
+  }
+
+  playing-on {
+    margin: 0;
+    give-way: 0;
+  }
+
+  station-name {
+    font: $body;
+    color: $text;
+    align: center;
+    margin: 0;
+    padding: 0 $pad;
+    overflow: ellipsis;
+    give-way: 0;
+  }
+
+  statusbar {
+    anchor: cover top right;
+    margin: 6;
+    gap: 4;
+    indicator {
+      height: 22;
+      min-width: 22;
+      radius: 6;
+      background: $badge-back;
+      padding: 3;
+      icon-size: 16;
+      color: $scheme-primary;
+    }
+    label {
+      width: 24;
+      margin: 0 0 0 6;
+      font: $tiny;
+      color: $soft;
+      align: left center;
+    }
+  }
+
+  // Shuffle and repeat over the right end of the title's line, and the
+  // track's menu, as paradise-phone has them: round-ended chips, the second
+  // container, see-through, with a state layer over them. On, a chip is the
+  // primary container.
+  $more-on: (more-keys * min(1, max(0, (info.width - ($chips-least * text-scale + 56)) * 100)));
+  shuffle, repeat, more {
+    width: ((info.width - $chips-least * text-scale) * 100);
+    max-width: 48;
+    height: 32;
+    radius: 50%;
+    background: $chip;
+    color: $scheme-on-secondary-container;
+    icon-size: 18;
+    align: center;
+  }
+  more {
+    width: ((info.width - ($chips-least * text-scale + 56)) * 100 * more-keys);
+    anchor: title right center;
+    margin: 0 0 0 8;
+    background: none;
+    border: 1 $soft;
+    color: $text;
+  }
+  repeat {
+    anchor: title right center;
+    margin: 0 (56 * $more-on) 0 8;
+  }
+  shuffle {
+    anchor: title right center;
+    margin: 0 (56 + 56 * $more-on) 0 8;
+  }
+  shuffle::after, repeat::after, more::after {
+    radius: 50%;
+  }
+  shuffle:hover::after, repeat:hover::after, more:hover::after {
+    background: $hover-layer;
+  }
+  shuffle:pressed::after, repeat:pressed::after, more:pressed::after {
+    background: $press-layer;
+  }
+  shuffle:focused::after, repeat:focused::after, more:focused::after {
+    background: $focus-layer;
+  }
+
+  info {
+    margin: 0 $pad;
+    down: title byline edition extra;
+    title {
+      font: $title;
+      overflow: marquee;
+      avoid: shuffle;
+    }
+    byline {
+      font: $small;
+      join: "·";
+      margin: $song-gap 0 0 0;
+      album {
+        color: $soft;
+      }
+    }
+    edition, extra {
+      font: $small;
+      color: $soft;
+      margin: 2 0 0 0;
+    }
+  }
+
+  time {
+    font: $small;
+    color: $dim;
+    padding: 0 0 (48 - $small.line) 0;
+    margin: 4 ($pad + 7) 0 ($pad + 7);
+  }
+  time:station {
+    margin: 4 ($pad + 7) 0 $pad;
+  }
+  total {
+    font: $small;
+    color: $dim;
+    anchor: time right;
+    padding: 0 16 (48 - $small.line) 24;
+    margin: 0 -16 0 0;
+    align: right;
+  }
+
+  source {
+    font: $tiny;
+    color: $dim;
+    icon-size: 14;
+    gap: 6;
+    align: center;
+    margin: ($small.line - 39) $pad 8 $pad;
+    give-way: 0;
+  }
+
+  // The seek bar in a slider's look: the primary for what's played, the
+  // knob in it, the rest the track's.
+  seek {
+    margin: 0 $pad;
+    track {
+      height: $bar;
+      radius: 2;
+      background: $track;
+      margin: 0 7;
+    }
+    buffer {
+      background: $track;
+    }
+    fill {
+      background: $scheme-primary;
+    }
+    knob {
+      size: 14;
+      radius: 50%;
+      background: $scheme-primary;
+    }
+  }
+
+  transport {
+    across: add prev play next;
+    center: play;
+    gap: $key-gap;
+    margin: 0 $key-margin;
+  }
+  foot {
+    height: (window.height + 60 - 300 * text-scale);
+    min-height: 0;
+    max-height: 64;
+  }
+
+  // The queue's key, a list with a note, as paradise-phone has it.
+  button {
+    go: queue;
+    anchor: next center left;
+    margin: 0 0 0 (next.width + $key-gap);
+    width: ($key * 0.88);
+    height: 53;
+    min-width: 36;
+    max-width: 46;
+    icon: "icons/list.svg";
+    icon-size: 25;
+    color: $text;
+    background: none;
+    radius: 50%;
+  }
+  add, prev, next {
+    width: $key;
+    height: 60;
+    min-width: 40;
+    max-width: 52;
+    icon-size: 28;
+    color: $text;
+    align: center;
+    radius: 50%;
+  }
+  add { icon: "icons/circle-plus.svg"; }
+  // With the track in the quick add's playlist, a disc of the primary
+  // container with a tick on it.
+  add:on {
+    icon: "icons/check.svg";
+    icon-size: 20;
+    color: $scheme-on-primary-container;
+  }
+  add:on::before {
+    radius: 50%;
+    margin: 12 8;
+    background: $scheme-primary-container;
+  }
+  prev { icon: "icons/skip-back.svg"; }
+  next { icon: "icons/skip-forward.svg"; }
+  // The keys with no fill have a state layer, a disc of the ink.
+  add:hover, prev:hover, next:hover, button:hover {
+    background: $hover-layer;
+  }
+  add:pressed, prev:pressed, next:pressed, button:pressed {
+    background: $press-layer;
+  }
+  add:focused, prev:focused, next:focused, button:focused {
+    background: $focus-layer;
+  }
+  // Play, a large filled key: the primary container with its ink, the
+  // plan's light container with dark ink. A state layer over it.
+  play {
+    width: $key-play;
+    height: $key-play;
+    min-width: 52;
+    max-width: 76;
+    min-height: 52;
+    max-height: 76;
+    radius: 50%;
+    background: $scheme-primary-container;
+    color: $scheme-on-primary-container;
+    icon: "icons/play-filled.svg";
+    icon-size: 28;
+  }
+  play:playing {
+    icon: "icons/pause-filled.svg";
+  }
+  play:waiting {
+    icon: throbber;
+  }
+  play::after {
+    radius: 50%;
+  }
+  play:hover::after {
+    background: $hover-layer;
+  }
+  play:pressed::after {
+    background: $press-layer;
+  }
+  play:focused::after {
+    background: $focus-layer;
+  }
+  // With nothing to play: the key in the quiet tones.
+  play:disabled {
+    background: $track;
+    color: $dim;
+  }
+}
+
+// What's being heard, the mound of bars over the haze, paradise-phone's, in
+// the primary.
+now-playing visualizer {
+  anchor: now-playing bottom left;
+  width: (window.width - 2 * max(0, $side + $pad));
+  height: (window.height - play.bottom - $sp);
+  max-height: (4 * play.height);
+  margin: 0 0 (now-playing.bottom - window.height)
+    (max(0, $side + $pad) - now-playing.left);
+  visualizer: bars 64;
+  order: sweep;
+  taper: $bars-end round;
+  tip: $bars-tip $bars-tip-strength;
+  gap: 0;
+  color: $scheme-primary;
+  bars-shadow: $bars-shadow-x $bars-shadow-y $bars-shadow-blur
+    $bars-shadow-darker $bars-shadow-alpha;
+  opacity: $bars-light-opacity;
+  landscape {
+    width: (seek.width - 14);
+    margin: 0 0 (now-playing.bottom - window.height)
+      (seek.left + 7 - now-playing.left);
+  }
+}
+@dark {
+  now-playing visualizer {
+    opacity: 80%;
+    bars-shadow: none;
+    blur: $bars-blur;
+    zoom-blur: 8 8% $bars-zoom-strength;
+    zoom-center: 0 400%;
+  }
+}
+
+// ---------------------------------------------------------------- queue
+
+// The queue, a sheet over now playing with the haze carried on, as
+// paradise-phone has it, and its surface over the haze, see-through. Its top
+// corners are round (paradise-phone's 28, which is the Material scale's
+// extra large for a sheet).
+queue {
+  background: haze;
+  haze: saturation 15 value 30 calm 75 zones all;
+  radius-top: $sheet-radius;
+  border-top: 1 $edge;
+  $rule: #00000026;
+  $edge: #00000040;
+  upright-from: 600;
+  areas:
+    ".       header       header       header       ."       ($header-h)
+    ".       shuffle      repeat       .            ."       48
+    ".       count        count        count        ."       auto
+    ".       list         list         list         ."       fill
+    ".       mini-player  mini-player  mini-player  ."       auto
+    / ($side) ($pad + 48) 56 fill ($side);
+  landscape {
+    $header-h: $header-turned;
+    areas:
+      "mini-player  header   header  header"  ($header-h)
+      "mini-player  shuffle  repeat  ."       48
+      "mini-player  count    count   count"   auto
+      "mini-player  list     list    list"    fill
+      / auto ($pad + 48) 56 fill;
+  }
+  mini-player cover, mini-player title {
+    go: back;
+  }
+  shuffle, repeat {
+    size: 48 32;
+    margin: 8 0 8 $pad;
+    radius: 50%;
+    background: $chip;
+    color: $scheme-on-secondary-container;
+    icon-size: 18;
+    align: center;
+  }
+  repeat {
+    margin: 8 0 8 8;
+  }
+  shuffle::after, repeat::after {
+    radius: 50%;
+  }
+  shuffle:hover::after, repeat:hover::after {
+    background: $hover-layer;
+  }
+  shuffle:pressed::after, repeat:pressed::after {
+    background: $press-layer;
+  }
+  shuffle:focused::after, repeat:focused::after {
+    background: $focus-layer;
+  }
+  count {
+    font: $small;
+    color: $dim;
+    padding: 10 $pad 14 $pad;
+    margin: 0;
+  }
+}
+// The sheet's surface: a see-through veil over the haze, under everything
+// else on it.
+queue::before {
+  background: $card;
+}
+
+queue list, library tree, library tracks {
+  fade-foot: 8;
+}
+
+queue list row, library tracks row {
+  height: 60;
+  min-height: (22 + $body.line + $small.line);
+  areas:
+    "cover  .  .       more  length"  10
+    "cover  .  title   more  length"  auto
+    "cover  .  artist  more  length"  auto
+    "cover  .  .       more  length"  fill
+    / 36 12 fill ($more-w) ($length-w);
+  padding: 0 0 0 $pad;
+  cover {
+    size: 36;
+    align: left center;
+    background: $key;
+    color: $on-key;
+  }
+  more {
+    color: $dim;
+    label: none;
+  }
+  title {
+    margin: 0 8 0 0;
+    overflow: ellipsis;
+  }
+  artist {
+    font: $small;
+    color: $dim;
+    margin: 2 8 0 0;
+    overflow: ellipsis;
+  }
+  length {
+    font: $small;
+    color: $dim;
+    margin: 0 $pad 0 0;
+    align: right center;
+  }
+}
+queue list row:unplayable {
+  color: $dim;
+}
+// The track playing in the queue: the secondary container under it, with its
+// ink, and the primary's line at the left.
+queue list row:current {
+  background: $scheme-secondary-container;
+  color: $scheme-on-secondary-container;
+}
+queue list row:current artist, queue list row:current length,
+queue list row:current more {
+  color: $scheme-on-secondary-container;
+}
+queue list row:current::before {
+  width: 6;
+  radius: 2;
+  margin: 6 0;
+}
+
+toast {
+  anchor: mini-player top center;
+  margin: (-38 - $body.line) 0 0 0;
+}
+queue toast {
+  landscape {
+    anchor: list bottom center;
+    margin: 0;
+  }
+}
+library toast, lyrics toast {
+  landscape {
+    anchor: bottom center;
+    margin: 0 0 $float 0;
+  }
+}
+toast:alone {
+  anchor: bottom center;
+  margin: 0 0 ($float + 56) 0;
+}
+now-playing toast {
+  anchor: bottom center;
+  margin: 0 0 $float 0;
+}
+
+// ---------------------------------------------------------------- lyrics
+
+// The lyrics, a page of their own left of now playing, the queue's look: its
+// haze, the lines in the display cut, the ink strengths the page's. The line
+// sung is marked by the primary's bars at the edges.
+lyrics {
+  background: haze;
+  haze: saturation 15 value 30 calm 75 zones all;
+  $lyric-bar-in: 8;
+  areas:
+    "header  header       header"  ($header-h)
+    ".       lyric-lines  ."       fill
+    ".       mini-player  ."       auto
+    / ($side) fill ($side);
+  landscape {
+    $header-h: $header-turned;
+    areas:
+      "mini-player  header"       ($header-h)
+      "mini-player  lyric-lines"  fill
+      / auto fill;
+  }
+  lyric-lines {
+    padding: 8 $pad;
+    font: $head;
+    color: $text;
+    align: center;
+    overflow: wrap 12;
+    lyric-bar {
+      width: 3;
+      background: $scheme-primary;
+      margin: 0 $lyric-bar-in;
+      landscape {
+        margin: 0 $float 0 0;
+      }
+    }
+  }
+}
+lyrics mini-player cover, lyrics mini-player title {
+  go: now-playing;
+}
+
+// ---------------------------------------------------------------- library
+
+// Under the views, the search, then the tree, the tracks or the words for an
+// empty view; at the foot the mini player, and in select mode its bar. The
+// page is the cover's haze as the queue is, with the calm over all of it
+// since a list is words all over.
+library {
+  background: haze;
+  haze: saturation 15 value 30 calm 75 zones all;
+  areas:
+    "header  header       header"  ($header-h)
+    ".       views        ."       auto
+    ".       search       ."       (34 + $body.line)
+    ".       tree         ."       fill
+    ".       tracks       ."       fill
+    ".       empty        ."       fill
+    ".       mini-player  ."       auto
+    ".       selectbar    ."       auto
+    / ($side) fill ($side);
+  landscape {
+    $header-h: $header-turned;
+    areas:
+      "mini-player  header"     ($header-h)
+      "mini-player  views"      auto
+      "mini-player  search"     (34 + $body.line)
+      "mini-player  tree"       fill
+      "mini-player  tracks"     fill
+      "mini-player  empty"      fill
+      / auto 1fr;
+  }
+  keyboard {
+    areas:
+      "header  header       header"  auto
+      ".       views        ."       auto
+      ".       search       ."       (34 + $body.line)
+      ".       tree         ."       fill
+      ".       tracks       ."       fill
+      ".       empty        ."       fill
+      ".       mini-player  ."       auto
+      ".       selectbar    ."       auto
+      / ($side) fill ($side);
+    landscape {
+      areas:
+        "header"  auto
+        "views"   auto
+        "search"  (34 + $body.line)
+        "tree"    fill
+        "tracks"  fill
+        "empty"   fill;
+    }
+  }
+}
+
+queue header {
+  landscape {
+    max-width: (queue.width - queue.height + $pad);
+    align: right;
+  }
+}
+
+$found-least: (2 * (30 + $body.line));
+library header {
+  keyboard {
+    height: $header-h;
+    give-way: ($found-least + 52 * text-scale);
+  }
+}
+library views {
+  keyboard {
+    give-way: $found-least;
+  }
+}
+
+// The mini player, a container: the surface over the cover's haze, see-through,
+// with a line of the outline round it, the keys in the ink. Arranged as
+// paradise-phone's, square corners.
+mini-player {
+  height: 64;
+  padding: 0 4 0 8;
+  margin: 0 $float $float $float;
+  background: haze;
+  haze: saturation 15 value 30 calm 75 zones all;
+  $bg: $panel;
+  areas: "cover title add play next" fill / auto fill 44 44 44;
+  cover {
+    height: 48;
+    width: ((window.width - 310) * 100);
+    max-width: 48;
+    background: $key;
+    color: $on-key;
+    align: left center;
+  }
+  title {
+    font: $body;
+    overflow: ellipsis;
+    align: left center;
+    margin: 0 4 0 ((window.width - 240) / 10);
+  }
+  add, prev, play, next {
+    height: 48;
+    color: $text;
+    align: center;
+    radius: 50%;
+  }
+  add { icon: "icons/circle-plus.svg"; icon-size: 24; }
+  add:on { icon: "icons/circle-minus.svg"; }
+  prev, play, next {
+    icon-size: 28;
+  }
+  prev { icon: "icons/skip-back.svg"; }
+  play { icon: "icons/play-filled.svg"; }
+  play:playing { icon: "icons/pause-filled.svg"; }
+  play:waiting { icon: throbber; }
+  next { icon: "icons/skip-forward.svg"; }
+  add:hover, prev:hover, play:hover, next:hover {
+    background: $hover-layer;
+  }
+  add:pressed, prev:pressed, play:pressed, next:pressed {
+    background: $press-layer;
+  }
+  add:focused, prev:focused, play:focused, next:focused {
+    background: $focus-layer;
+  }
+  elapsed {
+    height: 4;
+    anchor: mini-player bottom;
+    background: $track;
+    color: $scheme-primary;
+  }
+  landscape {
+    width: (window.height / 2 + 40);
+    height: fill;
+    margin: $float;
+    padding: $pad;
+    areas:
+      "cover    cover    cover"    fill
+      "title    title    title"    auto
+      "elapsed  elapsed  elapsed"  24
+      "add      play     next"     48
+      / 1fr 1fr 1fr;
+    cover {
+      height: fill;
+      width: auto;
+      max-width: none;
+      aspect: 1;
+      min-height: 64;
+      give-way: 48;
+      margin: 0 0 $sp 0;
+      align: center;
+    }
+    title {
+      align: center;
+      margin: 0;
+    }
+    add, prev, play, next {
+      width: fill;
+    }
+    elapsed {
+      anchor: none;
+      height: 4;
+      radius: 2;
+      align: center;
+    }
+  }
+}
+mini-player:station {
+  landscape {
+    areas:
+      "cover    cover    cover"    fill
+      "title    title    title"    auto
+      "elapsed  elapsed  elapsed"  24
+      "prev     play     next"     48
+      / 1fr 1fr 1fr;
+  }
+}
+mini-player::before {
+  background: $glass;
+  border: 1 $glass-edge;
+}
+mini-player visualizer {
+  anchor: mini-player;
+  margin: 1;
+  visualizer: bars 80;
+  order: sweep;
+  taper: $bars-end round;
+  tip: $bars-tip $bars-tip-strength;
+  gap: 0;
+  color: $scheme-primary;
+  opacity: $mini-viz;
+  rate: 30;
+  bars-shadow: $bars-shadow-x $bars-shadow-y $bars-shadow-blur
+    $bars-shadow-darker $mini-shadow-alpha;
+  landscape {
+    anchor: mini-player bottom;
+    height: (window.height + 48 - 300 * text-scale);
+    max-height: (64 - $sp);
+    visualizer: bars 48;
+  }
+}
+@dark {
+  mini-player visualizer {
+    bars-shadow: none;
+    blur: $bars-blur;
+    zoom-blur: 8 8% $bars-zoom-strength;
+    zoom-center: 0 400%;
+  }
+}
+library mini-player cover, library mini-player title {
+  go: now-playing;
+}
+
+// The jobs a person waits on: a ring over the mini player and a tray out of
+// its top, paradise-phone's, in the surface with the outline's line.
+jobs {
+  anchor: mini-player top right;
+  margin: -60 0 0 0;
+  size: 52;
+  radius: 50%;
+  background: $panel;
+  border: 1 $rule;
+  color: $text;
+  font: $head;
+  landscape {
+    margin: -16 -16 0 0;
+  }
+}
+jobs:alone {
+  anchor: bottom right;
+  margin: 0 $float $float 0;
+  size: 52;
+  landscape {
+    margin: 0 $float $float 0;
+  }
+}
+jobs:expanded {
+  anchor: tray top right;
+  margin: -60 0 0 0;
+  landscape {
+    anchor: mini-player top right;
+    margin: -16 -16 0 0;
+  }
+}
+jobs:alone:expanded {
+  landscape {
+    anchor: bottom right;
+    margin: 0 $float $float 0;
+  }
+}
+tray {
+  anchor: mini-player bottom;
+  margin: 0 0 64 0;
+  background: $panel;
+  border: 1 $rule;
+  border-top: 2 $scheme-primary;
+  border-bottom: none;
+  color: $text;
+}
+tray:alone {
+  anchor: bottom;
+  margin: 0 $float $float $float;
+}
+queue tray {
+  landscape {
+    anchor: list top;
+    margin: 0 $float;
+  }
+}
+library tray {
+  landscape {
+    anchor: views top;
+    margin: 0 $float;
+  }
+}
+lyrics tray {
+  landscape {
+    anchor: lyric-lines top;
+    margin: 0 $float;
+  }
+}
+
+// How the library is shown, as chips: the one shown the primary container with
+// its ink, the others the second container, see-through; the filter's and the
+// sort's, which aren't views, bare with a line round them. The chips' size and
+// how they wrap are xo-app's.
+views {
+  margin: 0 16;
+  padding: 4 0;
+  landscape {
+    compact: (100 - 100 * $tall);
+  }
+  keyboard {
+    landscape {
+      compact: 0%;
+    }
+  }
+  // The others outlined with no fill, as a Material filter chip is, and their
+  // ink the page's: the filter's and the sort's are bare and share it, so it
+  // has to read on the page and not on a fill.
+  tab {
+    font: $body;
+    color: $text;
+  }
+  tab:selected {
+    color: $scheme-on-primary-container;
+  }
+}
+
+// A chip that's on is the one look wherever it is: the view shown, the
+// queue's shuffle and repeat and now playing's, and the quick add while the
+// track is in its playlist: the primary container.
+views tab:selected::after,
+queue shuffle:on, queue repeat:on,
+now-playing shuffle:on, now-playing repeat:on,
+now-playing add:on::before {
+  background: $scheme-primary-container;
+}
+queue shuffle:on, queue repeat:on,
+now-playing shuffle:on, now-playing repeat:on,
+now-playing add:on {
+  color: $scheme-on-primary-container;
+}
+
+views:scrolled::after {
+  height: 1;
+  background: $rule;
+  anchor: views bottom;
+  margin: 0 -16;
+}
+
+// The search's field: a pill of the key's tone, the magnifier in it and the
+// words after.
+library search {
+  margin: 4 16 8 16;
+  radius: 50%;
+  background: $key;
+  padding: 0 40 0 40;
+  icon-size: 16;
+  color: $text;
+  clear {
+    icon-size: 16;
+    color: $dim;
+    align: center;
+  }
+  edit {
+    selection {
+      background: $highlight;
+      margin: 10 0;
+    }
+    caret {
+      width: 2;
+      background: $scheme-primary;
+      margin: 10 0;
+    }
+  }
+}
+library search:empty {
+  color: $dim;
+}
+
+// A row, 48 high, a playlist or what the search found under its headings.
+tree row {
+  height: 48;
+  min-height: (30 + $body.line);
+  indent: 0;
+  areas: "select name note more" fill / 40 fill auto ($more-w);
+  padding: 0 $pad;
+  name {
+    overflow: ellipsis;
+    align: left center;
+  }
+  more {
+    color: $dim;
+    label: none;
+  }
+  note {
+    font: $small;
+    margin: 0 0 0 8;
+    align: right center;
+  }
+  edit {
+    background: $key;
+    margin: 6 -16 6 -4;
+    padding: 0 2 0 4;
+    selection {
+      background: $highlight;
+      margin: 4 0;
+    }
+    caret {
+      width: 2;
+      background: $scheme-primary;
+      margin: 4 0;
+    }
+  }
+}
+tree row:drop-target {
+  border: 1 $scheme-primary;
+}
+tree row.artist, tree row.album {
+  areas: "select cover name note more" fill / 40 48 fill auto ($more-w);
+  cover {
+    size: 40 40;
+    align: left center;
+    background: $key;
+    color: $on-key;
+  }
+}
+tree row.album {
+  min-height: (14 + $body.line + $small.line);
+  areas:
+    "select cover name note more"      fill
+    "select cover subtitle note more"  fill
+    / 40 48 fill auto ($more-w);
+  name {
+    align: left bottom;
+  }
+  subtitle {
+    font: $small;
+    color: $dim;
+    overflow: ellipsis;
+    margin: 2 0 0 0;
+    align: left top;
+  }
+}
+tree row:offline, tree icon:offline {
+  color: $dim;
+}
+
+tree row.heading {
+  height: 40;
+  min-height: (25 + $tiny.line);
+  border: none;
+  areas: "select name note" fill / 40 fill auto;
+  name {
+    font: $tiny;
+    color: $dim;
+    text-transform: uppercase;
+    margin: 0 0 8 0;
+    align: left bottom;
+  }
+}
+
+empty {
+  padding: 24 $pad;
+  gap: $sp;
+  areas:
+    "words"       auto
+    "throbber"    28
+    "add-folder"  (20 + $small.line);
+  words {
+    font: $small;
+    color: $soft;
+    align: center top;
+    overflow: wrap 4;
+  }
+  throbber {
+    width: 28;
+    align: center;
+  }
+  add-folder {
+    width: (200 * text-scale);
+    max-width: 100%;
+    padding: 0 16;
+    radius: 50%;
+    font: $small;
+    background: $scheme-primary-container;
+    color: $scheme-on-primary-container;
+    align: center;
+  }
+  add-folder::after {
+    radius: 50%;
+  }
+  add-folder:hover::after {
+    background: $hover-layer;
+  }
+  add-folder:pressed::after {
+    background: $press-layer;
+  }
+  add-folder:focused::after {
+    background: $focus-layer;
+  }
+}
+
+// The albums and artists as icons, sized from the columns, as paradise-phone's.
+tree {
+  gap: $sp;
+}
+tree icon {
+  size: (85 * text-scale + (window.width + window.height - 1500) / 10)
+    (width + 8 + 6 + $small.line + $tiny.line + 12);
+  min-width: (85 * text-scale);
+  margin: 0 $pad;
+  padding: 8 0 0 0;
+  areas:
+    "cover"     (width)
+    "name"      auto
+    "subtitle"  auto;
+  cover {
+    align: left top;
+    background: $key;
+    color: $on-key;
+    progress: border $scheme-primary;
+  }
+  name {
+    font: $small;
+    overflow: ellipsis;
+    margin: 6 0 0 0;
+  }
+  subtitle {
+    font: $tiny;
+    color: $dim;
+    overflow: ellipsis;
+  }
+}
+tree icon:hover {
+  background: $hover-layer;
+}
+tree icon:pressed {
+  background: $press-layer;
+}
+tree icon:focused {
+  background: $focus-layer;
+}
+
+tree:list icon {
+  size: 100% 80;
+  min-width: 0;
+  min-height: (20 + $small.line + 4 + $tiny.line + $tiny.line);
+  margin: 0;
+  padding: 10 $pad;
+  areas:
+    "cover . .        more"  fill
+    "cover . name     more"  auto
+    "cover . detail   more"  auto
+    "cover . subtitle more"  auto
+    "cover . .        more"  fill
+    / 44 12 fill ($more-w);
+  cover {
+    align: left center;
+  }
+  more {
+    color: $dim;
+    label: none;
+  }
+  name {
+    margin: 0;
+    align: left top;
+  }
+  detail {
+    font: $tiny;
+    color: $dim;
+    overflow: ellipsis;
+    margin: 2 0 0 0;
+    align: left top;
+  }
+  subtitle {
+    margin: 2 0 0 0;
+    align: left top;
+  }
+}
+tree:list icon.heading {
+  size: 100% 40;
+  min-height: (22 + $body.line);
+  padding: 0 0 0 $pad;
+  areas: "name" fill;
+}
+tree:list icon.heading name {
+  align: left center;
+}
+
+tree:list:dense icon {
+  zoom: 100%;
+  size: 100% (80 * list-scale);
+  min-height: (12 + $body.line);
+  padding: 4 $pad;
+  areas: "cover . name more" fill / (44 * list-scale) 12 fill ($more-w);
+  cover {
+    align: left center;
+  }
+  name {
+    font: $body;
+    margin: 0;
+    align: left center;
+  }
+}
+tree:list:dense icon.heading {
+  size: 100% 40;
+  min-height: (22 + $body.line);
+  padding: 0 0 0 $pad;
+  areas: "name" fill;
+}
+
+tree icon select {
+  size: 30;
+  background: $key;
+  anchor: cover top left;
+  margin: 2;
+  shadow: 0 1 6 #00000073;
+}
+
+tree icon.heading {
+  height: 40;
+  min-height: (22 + $body.line);
+  padding: 0 0 0 $pad;
+  areas: "name" fill;
+}
+tree icon.heading name {
+  font: $body;
+  color: $soft;
+  margin: 0;
+  align: left center;
+}
+
+peek item.genre {
+  height: 64;
+  min-height: (22 + $body.line + 2 + $tiny.line);
+  padding: 10 $pad;
+  areas:
+    "cover . title"     fill
+    "cover . subtitle"  fill
+    / 44 12 fill;
+  cover {
+    background: $key;
+    color: $on-key;
+  }
+  title {
+    align: left bottom;
+  }
+  subtitle {
+    font: $tiny;
+    color: $dim;
+    margin: 2 0 0 0;
+    align: left top;
+  }
+}
+
+// The peek a tap on an artist or an album opens under its line of icons: a
+// container, the surface see-through over the haze, a ridge above and below
+// and a shade 6 deep along each edge as paradise-phone's, with a short line of
+// the primary under the icon it's of.
+tree icon:expanded::after {
+  size: 36 3;
+  radius: 1;
+  background: $scheme-primary;
+  anchor: icon bottom center;
+  margin: 0 0 2 0;
+}
+tree peek {
+  background: $card;
+  border-top: 2 $track;
+  border-bottom: 2 $track;
+  padding: 6 0;
+}
+tree peek::before {
+  height: 6;
+  background: linear(down, $badge-back, #00000000);
+  opacity: 14%;
+  anchor: peek top;
+}
+tree peek::after {
+  height: 6;
+  background: linear(down, #00000000, $badge-back);
+  opacity: 14%;
+  anchor: peek bottom;
+}
+tree peek peek {
+  background: $card;
+  border-top: 1 $key inset $pad;
+  border-bottom: 1 $key inset $pad;
+  padding: 4 0 4 $pad;
+}
+peek item {
+  height: 52;
+  min-height: (34 + $body.line);
+  padding: 0 $pad;
+  title {
+    overflow: ellipsis;
+    align: left center;
+  }
+}
+peek item:hover {
+  background: $hover-layer;
+}
+peek item:pressed {
+  background: $press-layer;
+}
+peek item:focused {
+  background: $focus-layer;
+}
+// The quick actions: Play, Queue and Select, each an icon and its word in a
+// round-ended pill, Play the primary container and split, its other half a
+// chevron, the others the second container. A state layer on each.
+peek item.actions {
+  height: 56;
+  min-height: (40 + $small.line);
+  padding: 10 $pad;
+  gap: 8;
+  areas: "play play-more queue unhide . more"
+         fill / auto auto auto auto fill ($more-w);
+  play, play-more, queue, unhide {
+    height: (20 + $small.line);
+    padding: 0 14;
+    radius: 50%;
+    background: $chip;
+    color: $scheme-on-secondary-container;
+    font: $small;
+    icon-size: 14;
+    gap: 6;
+    align: left center;
+  }
+  play {
+    background: $scheme-primary-container;
+    color: $scheme-on-primary-container;
+    icon: "icons/play-filled.svg";
+    min-width: 72;
+  }
+  play-more {
+    label: none;
+    padding: 0 17;
+    margin: 0 0 0 -8;
+    background: $scheme-primary-container;
+    color: $scheme-on-primary-container;
+    border-left: 2 $scheme-on-primary-container 62% inset 8;
+    align: center;
+  }
+  play::after, play-more::after, queue::after, unhide::after {
+    radius: 50%;
+  }
+  play:hover::after, play-more:hover::after, queue:hover::after,
+  unhide:hover::after {
+    background: $hover-layer;
+  }
+  play:pressed::after, play-more:pressed::after, queue:pressed::after,
+  unhide:pressed::after {
+    background: $press-layer;
+  }
+  play:focused::after, play-more:focused::after, queue:focused::after,
+  unhide:focused::after {
+    background: $focus-layer;
+  }
+  more {
+    height: (20 + $small.line);
+    color: $dim;
+    label: none;
+  }
+}
+peek item.album {
+  height: 64;
+  min-height: (22 + $body.line + 2 + $tiny.line);
+  padding: 10 $pad;
+  areas:
+    "select cover . title     more"  fill
+    "select cover . subtitle  more"  fill
+    / 40 44 12 fill ($more-w);
+  more {
+    color: $dim;
+    label: none;
+  }
+  cover {
+    background: $key;
+    color: $on-key;
+  }
+  title {
+    align: left bottom;
+  }
+  subtitle {
+    font: $tiny;
+    color: $dim;
+    margin: 2 0 0 0;
+    align: left top;
+  }
+}
+peek item.track {
+  areas: "select number title more length" fill
+         / 40 32 fill ($more-w) ($length-w);
+  number {
+    font: $small;
+    color: $dim;
+    align: left center;
+  }
+  more {
+    color: $dim;
+    label: none;
+  }
+  title {
+    margin: 0 8 0 0;
+  }
+  length {
+    font: $small;
+    color: $dim;
+    align: right center;
+  }
+}
+peek item.entry {
+  padding: 8 $pad;
+  areas: "select cover . title more length" fill
+         / 40 36 12 fill ($more-w) ($length-w);
+  cover {
+    background: $key;
+    color: $on-key;
+  }
+  more {
+    color: $dim;
+    label: none;
+  }
+  title {
+    margin: 0 8 0 0;
+  }
+  length {
+    font: $small;
+    color: $dim;
+    align: right center;
+  }
+}
+peek item.show-all {
+  areas: "title" fill / fill;
+  title {
+    color: $scheme-primary;
+  }
+}
+peek item:current::before {
+  width: 3;
+  radius: 1;
+  background: $scheme-primary;
+  margin: 12 0;
+}
+peek item:unplayable {
+  color: $dim;
+}
+peek item.track, peek item.entry {
+  progress: fill $wait-fill;
+}
+peek item.track:waiting, peek item.track:downloading,
+peek item.entry:waiting, peek item.entry:downloading {
+  background: $wait;
+}
+peek item.album cover {
+  progress: border $scheme-primary;
+}
+
+library tracks row {
+  progress: fill $wait-fill;
+}
+library tracks row:waiting, library tracks row:downloading {
+  background: $wait;
+}
+library tracks row:offline {
+  color: $dim;
+}
+
+library tracks row:cloud::after, queue list row:cloud::after,
+tree row:cloud::after {
+  icon: "icons/cloud-download.svg";
+  icon-size: 14;
+  size: 14;
+  color: $dim;
+  anchor: row right center;
+  margin: 0 3 0 0;
+}
+peek item:cloud::after {
+  icon: "icons/cloud-download.svg";
+  icon-size: 14;
+  size: 14;
+  color: $dim;
+  anchor: item right center;
+  margin: 0 3 0 0;
+}
+tree icon:unplayable, tree row:unplayable {
+  color: $dim;
+}
+tree icon:cloud::after, peek item.album:cloud::after {
+  icon: "icons/cloud-download.svg";
+  icon-size: 14;
+  size: 22;
+  padding: 4;
+  radius: 50%;
+  background: $bg;
+  color: $dim;
+  anchor: cover bottom right;
+  margin: 0 4 4 0;
+}
+
+// What was hidden, shown while Show hidden is on, as paradise-phone has it.
+tree row:hidden, tree icon:hidden, library tracks row:hidden, peek item:hidden {
+  opacity: 75%;
+  color: $hidden;
+}
+tree row:hidden subtitle, tree icon:hidden subtitle,
+library tracks row:hidden artist, library tracks row:hidden length,
+peek item:hidden subtitle, peek item:hidden number, peek item:hidden length {
+  color: $hidden-dim;
+}
+queue list row:hidden {
+  opacity: 40%;
+}
+
+// The letter scrubber, and its bubble, a disc of the primary container.
+library tree scrubber, library tracks scrubber {
+  width: 44;
+  bubble {
+    size: (34 + $head.line);
+    margin: 0 0 64 0;
+    radius: 50%;
+    background: $scheme-primary-container;
+    color: $scheme-on-primary-container;
+    font: $head;
+  }
+}
+
+library tracks row {
+  areas:
+    "select  cover  .  .       more  length"  10
+    "select  cover  .  title   more  length"  auto
+    "select  cover  .  artist  more  length"  auto
+    "select  cover  .  .       more  length"  fill
+    / 40 36 12 fill ($more-w) ($length-w);
+}
+
+// ---------------------------------------------------------------- select
+
+select {
+  size: 30;
+  radius: 50%;
+  background: $bg;
+  align: center;
+}
+library tracks row:waiting select, library tracks row:downloading select {
+  background: $wait;
+}
+peek item select {
+  background: $panel;
+}
+peek item.track:waiting select, peek item.track:downloading select,
+peek item.entry:waiting select, peek item.entry:downloading select {
+  background: $wait;
+}
+
+// Select mode's bar over the library's foot, the surface with a rule over it.
+// Its keys are icons alone, each in a disc of the second container, Play in
+// the primary container. Turned, an island of its own at the right. The sizes
+// are paradise-phone's.
+selectbar {
+  height: 80;
+  background: $panel;
+  border-top: 1 $rule;
+  bleed: bottom;
+  gap: (min(4, max(0, window.width - 240) / 13));
+  padding: 0 (min($pad - 2, max(0, window.width - 240) / 3)) 0 0;
+  areas: "count select-all play add-to more clear"
+         fill / fill auto auto auto auto auto;
+  count {
+    font: $small;
+    color: $soft;
+    overflow: ellipsis;
+    align: left center;
+    margin: 0 0 0 $pad;
+  }
+  select-all, play, add-to, more, clear {
+    label: none;
+    size: 48 56;
+    padding: 0;
+    background: none;
+    icon-size: 24;
+    align: center;
+  }
+  select-all:pressed, play:pressed, add-to:pressed, more:pressed,
+  clear:pressed {
+    background: none;
+    border: none;
+  }
+  select-all::before, play::before, add-to::before, more::before,
+  clear::before {
+    margin: 6 2;
+    radius: 50%;
+  }
+  play::before {
+    background: $scheme-primary-container;
+  }
+  play {
+    color: $scheme-on-primary-container;
+  }
+  play:pressed::before {
+    background: $scheme-primary-container;
+  }
+  select-all::before, add-to::before, more::before, clear::before {
+    background: $scheme-secondary-container;
+  }
+  select-all, add-to, more, clear {
+    color: $scheme-on-secondary-container;
+  }
+  select-all:pressed::before, add-to:pressed::before, more:pressed::before,
+  clear:pressed::before {
+    background: $scheme-primary-container;
+  }
+  select-all::after, play::after, add-to::after, more::after, clear::after {
+    margin: 6 2;
+    radius: 50%;
+  }
+  select-all:hover::after, play:hover::after, add-to:hover::after,
+  more:hover::after, clear:hover::after {
+    background: $hover-layer;
+  }
+  select-all:pressed::after, play:pressed::after, add-to:pressed::after,
+  more:pressed::after, clear:pressed::after {
+    background: $press-layer;
+  }
+  select-all:focused::after, play:focused::after, add-to:focused::after,
+  more:focused::after, clear:focused::after {
+    background: $focus-layer;
+  }
+  landscape {
+    anchor: library bottom right;
+    height: 48;
+    margin: 0 $float 12 0;
+    padding: 0 4;
+    gap: (min(4, max(0, window.width - 427) / 28));
+    radius: 24;
+    background: $island;
+    shadow: 0 2 12 $lift;
+    border-top: none;
+    bleed: none;
+    across: select-all play add-to more clear;
+    count {
+      anchor: library bottom left;
+      size: auto (16 + $small.line);
+      margin: 0 0 20 $float;
+      padding: 0 16;
+      radius: 16;
+      background: $island;
+      shadow: 0 2 12 $lift;
+      color: $text;
+      align: center;
+    }
+    select-all, play, add-to, more, clear {
+      size: 40 48;
+      icon-size: 22;
+      color: $text;
+    }
+    play {
+      color: $scheme-on-primary-container;
+    }
+    select-all::before, add-to::before, more::before, clear::before {
+      background: none;
+    }
+    select-all::before, play::before, add-to::before, more::before,
+    clear::before {
+      margin: 6 2;
+    }
+    select-all::after, play::after, add-to::after, more::after, clear::after {
+      margin: 6 2;
+    }
+    select-all:pressed::before, add-to:pressed::before, more:pressed::before,
+    clear:pressed::before {
+      background: none;
+    }
+  }
+}
+
+mini-player:picked {
+  anchor: selectbar bottom;
+  opacity: 0%;
+  landscape {
+    anchor: none;
+    opacity: 100%;
+    margin: $float $float (44 + $small.line) $float;
+  }
+}
+
+// ---------------------------------------------------------------- contrast
+
+// With increased contrast, the system's or the app's own: the scheme isn't
+// taken, so these are the roles, each ink 7 to 1 or better on the role it is
+// on, and the lines 3 to 1. On a hazed page the ink is the haze's at 100, 90,
+// 80 and 45%. Stand-ins.
+@contrast {
+  $scheme-primary: #00327a;
+  $scheme-on-primary: #ffffff;
+  $scheme-primary-container: #cfdcff;
+  $scheme-on-primary-container: #000d2b;
+  $scheme-secondary-container: #d3d8ea;
+  $scheme-on-secondary-container: #0a0e1c;
+  $scheme-surface: #ffffff;
+  $scheme-on-surface: #000000;
+  $scheme-on-surface-variant: #1b1d22;
+  $scheme-outline: #565963;
+  $card: $scheme-surface 80%;
+  $glass: $scheme-surface 80%;
+  $chip: $scheme-secondary-container 85%;
+  $lift: #00000040;
+  $hidden: #1f2a66;
+  $hidden-dim: #3c446e;
+  now-playing, queue, lyrics, library, mini-player {
+    $text: #000000;
+    $soft: #000000e6;
+    $dim: #000000cc;
+    $track: #00000073;
+  }
+  now-playing {
+    haze: saturation 15 value 30 calm 75 zones all;
+  }
+  queue {
+    $rule: #00000059;
+    $edge: #00000080;
+  }
+  tree row:hidden, tree icon:hidden, library tracks row:hidden,
+  peek item:hidden {
+    opacity: 85%;
+  }
+  queue list row:hidden {
+    opacity: 70%;
+  }
+  @dark {
+    $scheme-primary: #d3e0ff;
+    $scheme-on-primary: #001a45;
+    $scheme-primary-container: #002f78;
+    $scheme-on-primary-container: #ffffff;
+    $scheme-secondary-container: #2a3042;
+    $scheme-on-secondary-container: #ffffff;
+    $scheme-surface: #000000;
+    $scheme-on-surface: #ffffff;
+    $scheme-on-surface-variant: #e8eaf4;
+    $scheme-outline: #b0b3bd;
+    $lift: #00000000;
+    $hidden: #bec8fa;
+    $hidden-dim: #96a0d2;
+    now-playing, queue, lyrics, library, mini-player {
+      $text: #ffffff;
+      $soft: #ffffffe6;
+      $dim: #ffffffcc;
+      $track: #ffffff73;
+    }
+    now-playing {
+      haze: saturation 20 value -25 calm -70 zones all;
+    }
+    queue {
+      $rule: #ffffff59;
+      $edge: #ffffff99;
+    }
+  }
+}
+
+// With bold text: the small words Roboto Flex Bold, the big ones are black
+// already, at the sizes they are. A stand-in.
+@bold {
+  $body: roboto-flex-bold 15;
+  $small: roboto-flex-bold 13;
+  $tiny: roboto-flex-bold 12;
+}

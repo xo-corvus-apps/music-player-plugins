@@ -1083,7 +1083,58 @@ XA_TEST(problems_past_the_limit_are_counted_not_listed)
     xa_arena_destroy(f.arena);
 }
 
+// The Material phone skin as it's committed, indexed with the rest of the
+// repo: a skin with its fonts, each cut static, the OFL beside them and the
+// licence of its icons. What a client downloads is these files and no others.
+XA_TEST(the_material_phone_skin_is_indexed_with_its_fonts_and_licences)
+{
+    static const char* const files[] = {
+        "file fonts/OFL.txt ",
+        "file fonts/roboto-flex-black.ttf ",
+        "file fonts/roboto-flex-bold.ttf ",
+        "file fonts/roboto-flex-regular.ttf ",
+        "file icons/LICENSE-lucide.txt ",
+        "file skin.pss ",
+    };
+    xa_arena* a;
+    index_options o;
+    index_result r;
+    const char* at;
+    int i;
+
+    if (!xa_path_exists(XA_CTX, "entries/material-phone/skin.pss"))
+    {
+        return;
+    }
+    XA_REQUIRE(xa_arena_create(XA_CTX, 0, &a) == XA_OK);
+    memset(&o, 0, sizeof(o));
+    o.root = ".";
+    o.skins = "../paradise-skins";
+    o.commit = COMMIT;
+    o.sequence = 1;
+    XA_REQUIRE(index_build(XA_CTX, a, &o, &r) == XA_OK);
+    XA_CHECK_EQ_INT(r.problem_count, 0);
+    XA_REQUIRE(r.text != NULL);
+    at = strstr(r.text, "entry material-phone {");
+    XA_REQUIRE(at != NULL);
+    XA_CHECK(strstr(at, "kind skin") != NULL);
+    XA_CHECK(strstr(at, "name \"Material phone\"") != NULL);
+    for (i = 0; i < (int)XA_COUNTOF(files); ++i)
+    {
+        const char* line = strstr(at, files[i]);
+
+        // Within this entry: before its closing brace.
+        XA_CHECK(line != NULL && line < strstr(at, "\n}\n"));
+    }
+    // No variants: nothing in the entry names a folder for one.
+    XA_CHECK(strstr(at, "file variants/") == NULL ||
+             strstr(at, "file variants/") > strstr(at, "\n}\n"));
+    xa_arena_destroy(a);
+}
+
 XA_SUITE(index) = {
+    XA_SUITE_TEST(
+        the_material_phone_skin_is_indexed_with_its_fonts_and_licences),
     XA_SUITE_TEST(no_entries_is_an_index_with_none),
     XA_SUITE_TEST(the_index_lists_entries_and_files_with_their_hashes),
     XA_SUITE_TEST(a_big_file_hashes_to_the_known_value),
