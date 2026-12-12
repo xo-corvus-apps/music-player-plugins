@@ -76,13 +76,20 @@
 // - The mini player, a card: medium, 12 (md.comp.card.container.shape), the
 //   skin's glass layer the same.
 // - A library tile, a card: medium, 12, with its fill and its state layers.
-//   The list forms of it are rows, square.
+//   The list forms of it are rows, square. The state layers are the tile's
+//   ::after, on the card's box (8 shorter than the cell) and over its image
+//   and words, as M3's; the cloud's badge moved to the cover's ::after for it.
+//   A stand-in.
 // - The play key, large, 16 (md.comp.extended-fab.container.shape). The plain
 //   keys (previous, next, add, the queue's, the header's, select mode's discs)
 //   are full, 50% (md.comp.icon-button.container.shape = full).
 // - The chips are small, 8 (md.comp.filter-chip); the search field, the pills
 //   (buttons), jobs' ring and the select bar's island and count: full, 50%.
-// - The status badge over the cover: extra small, 4 (shape.corner.extra-small).
+// - The status badge over the cover: extra small, 4 (shape.corner.extra-small),
+//   8 in from the cover's corner, so it stands inside the 28 curve (6 did not).
+//   A stand-in.
+// - The mini player's bars stand 4 in from the card's edge, inside its 12
+//   corners (1 did not). A stand-in.
 // - A name being edited in a row: extra small, 4 (the text field's container,
 //   md.comp.filled-text-field.container.shape, extra small on its top).
 // Settings and the app's menus and sheets: standard-look: material, the second
@@ -108,6 +115,14 @@
 // - M3's medium weight (500): a fourth Roboto Flex cut (fonts, the cut script).
 // - A seek bar with the gap each side of the handle that expressive M3 has:
 //   `gap` on `seek fill`; a wavy active track: a `wave` on `seek fill`.
+// - A split key's state layers (a peek's Play and its chevron): each half's is
+//   a pill, so the ends at the seam are round where the ground is square. A
+//   corner radius per side (`radius: 50% 0 0 50%`, or `radius-left` and
+//   `radius-right`), or a layer that's cut to its half as the ground is.
+// - A page's ::before, which is not drawn (only a page's ground is): the
+//   queue's tone below is not on the sheet. It would need a page's layers
+//   drawn after its ground, following `radius-top`, or a way to say a tone as
+//   one solid colour for the ground.
 // - Cover masks beyond a round rectangle (the plan's M16); a pill-shaped
 //   indicator on a view chip.
 // Not done: a key in a shape from Material's shape library (the cookies, a
@@ -565,7 +580,7 @@ now-playing {
 
   statusbar {
     anchor: cover top right;
-    margin: 6;
+    margin: 8;
     gap: 4;
     indicator {
       height: 22;
@@ -922,7 +937,8 @@ queue {
     margin: 0;
   }
 }
-// The sheet's tone, under everything else on it.
+// The sheet's tone, under everything else on it. A page's layers are not drawn
+// yet (see Needs code), so this is nothing on the screen.
 queue::before {
   background: $tone-low;
 }
@@ -1239,9 +1255,11 @@ mini-player::before {
   radius: $shape-m;
   background: $glass;
 }
+// The bars are drawn square, so they stand 4 in from the card's edge, where
+// its 12 corners' curve is no longer in their way.
 mini-player visualizer {
   anchor: mini-player;
-  margin: 1;
+  margin: 4;
   visualizer: bars 80;
   order: sweep;
   taper: $bars-end round;
@@ -1604,15 +1622,19 @@ tree icon {
   }
 }
 // The card's fill, surface-container-low (an elevated card's tone) on the
-// medium corner (12), which the state layers' ground takes too. The list
-// forms of an icon are rows, which have neither.
+// medium corner (12), and the state layers over it: both are the card, which
+// is 8 shorter than the cell (the cell's own ground would run past the card's
+// foot), so both have the card's margin and corner. The list forms of an icon
+// are rows, which have neither: their layer is the whole row, square.
 tree icon {
   radius: $shape-m;
 }
-tree icon::before {
-  background: $tone-low;
+tree icon::before, tree icon::after {
   radius: $shape-m;
   margin: 0 0 8 0;
+}
+tree icon::before {
+  background: $tone-low;
 }
 tree:list icon, tree:list:dense icon {
   radius: 0;
@@ -1620,13 +1642,18 @@ tree:list icon, tree:list:dense icon {
 tree:list icon::before, tree:list:dense icon::before {
   background: none;
 }
-tree icon:hover {
+tree:list icon::before, tree:list:dense icon::before,
+tree:list icon::after, tree:list:dense icon::after {
+  radius: 0;
+  margin: 0;
+}
+tree icon:hover::after {
   background: $hover-layer;
 }
-tree icon:pressed {
+tree icon:pressed::after {
   background: $press-layer;
 }
-tree icon:focused {
+tree icon:focused::after {
   background: $focus-layer;
 }
 
@@ -1961,7 +1988,8 @@ peek item:cloud::after {
 tree icon:unplayable, tree row:unplayable {
   color: $dim;
 }
-tree icon:cloud::after, peek item.album:cloud::after {
+// A tile's is on its cover's layer: the tile's own ::after is its state layer.
+tree icon:cloud cover::after, peek item.album:cloud::after {
   icon: "icons/cloud-download.svg";
   icon-size: 14;
   size: 22;
