@@ -1,41 +1,115 @@
-// A skin for a phone with a Material look: Roboto Flex, the cover's tonal scheme
-// for the containers, keys and chips, and containers that are see-through over
-// the cover's haze. A separate skin, downloaded from the catalog: it is
-// written on its own, not on paradise-phone's, and paradise's two skins are as
-// they were. Its pages are arranged as paradise-phone's are (layout:
-// paradise-phone is the app's), so its areas and sizes follow that skin's.
+// A skin for a phone with a Material 3 look: Roboto Flex on M3's type scale, the
+// cover's tonal scheme for the containers, keys and chips, plain surfaces with
+// elevation as tone, and M3's sizes, spacing and parts. A separate skin,
+// downloaded from the catalog: it is written on its own, not on
+// paradise-phone's, and paradise's two skins are as they were. Its pages are
+// arranged on paradise-phone's fixed layout (layout: paradise-phone is the
+// app's): the same pages, the same parts, the same order of areas where the
+// skin has not moved them.
 //
-// Every value here that is a look is a stand-in for xo to set, not a decision:
-// the skin's id and name, the weights and sizes of the five type roles, the
-// scheme tokens' declared colours, how see-through the containers are
-// ($card and the rest), the state layers' strengths ($hover-layer,
-// $press-layer, $focus-layer), the haze numbers (paradise-phone's, kept) and
-// every colour not from the scheme ($badge-back, $hidden, $hidden-dim, $lift).
+// Every value here that is a look is a stand-in for xo to set, not a decision.
+// Each is named below with the Material 3 spec it comes from.
+//
+// Ground and elevation
+// - No haze, no blur, no shadow anywhere: a page is the scheme's surface
+//   ($bg, solid). M3 has none of the three. This replaces the plan's D2 C (the
+//   haze, see-through containers), which was xo's pick; the haze numbers are
+//   gone from the skin, and the old see-through $card, $glass, $chip, $island
+//   are tones now.
+// - Elevation is tone (m3.material.io/styles/elevation, surface tint): the
+//   primary laid over the surface at 5, 8, 11 and 12% = surface-container-low,
+//   -container, -high and -highest ($tone-low, $tone, $tone-high,
+//   $tone-highest). The scheme the app makes has no container-low to highest
+//   roles, so they are made so. Where each goes: the queue sheet low; the
+//   library's tiles low (an elevated card); the peeks $tone; the mini player,
+//   the search bar and the select bar high; $card (unused by the pages now)
+//   highest.
+// Layout and spacing (8 dp grid, 16 dp margins)
+// - $pad 16 and $sp 16 (M3's margin and gutter; paradise-phone's 20 and 12).
+// - Lists: one-line item 56 (tree rows), two-line item with an image 72 and
+//   the image 56 square, 16 from the edge and from the words (queue, library
+//   tracks, album rows, peek albums, the list form of a tile); a leading
+//   avatar 40 round on an artist (md.comp.list). No rule between rows (M3
+//   uses none).
+// - Section headings, label large 14 in bold, not capitals.
+// - The now playing slider: M3 expressive's, a track 16 high, round-ended, the
+//   primary and the secondary container, a handle 4 by 44 (md.comp.slider);
+//   the row 48.
+// - The header: no line under the name, in headline small 24, in lower case
+//   (see Needs code).
+// - Buttons are 40 high, a pill, label large: Play all, Add folder and a peek's
+//   Play filled (the primary and its ink), the rest tonal (the secondary
+//   container) (md.comp.button).
+// - The transport: previous and next tonal round icon buttons 52 at most, add
+//   and the queue's key plain; play an extended FAB's shape, 56 high, 64 to 96
+//   wide, the primary container, large corner (md.comp.extended-fab); shuffle,
+//   repeat and more icon toggle buttons, 40 round, outlined off and the
+//   primary container on (md.comp.icon-button).
+// - Filter chips: label large, an outline of the outline role, the shown one
+//   the secondary container, small corner 8 (md.comp.filter-chip). The chip's
+//   36 high is the app's (M3's is 32).
+// - The search bar: 56 high, a pill, container-high, the magnifier 24
+//   (md.comp.search-bar).
+// - What's playing in a list: the secondary container, full width, no pill
+//   (see Needs code).
+// - The select bar: a bottom app bar, 80, container-high, plain icons, Play a
+//   primary-container disc; turned, an island in the secondary container.
+// - The mini player: a filled container, container-high, medium corner, no edge.
+// - The jobs ring: the primary container; its tray has no top line.
+// Type (md.sys.typescale), sizes in dp; Roboto Flex regular, bold for M3's
+// medium weight (500), black for the headlines (the cuts the skin has)
+// - $body body large 16, $small body medium 14, $tiny label medium 12,
+//   $label label large 14 (bold), $title-m title medium 16 (bold, not yet
+//   used), $title headline medium 28 (the song), $head headline small 24 (the
+//   page's name, lyrics, the ring and bubble). Display (45 to 57) is not used:
+//   nothing on a phone page is that large.
 // The shapes are static, on Material 3's shape scale (extra small 4, small 8,
 // medium 12, large 16, extra large 28 dp, full 50%). Each is a stand-in for xo
 // to set, with the token it came from:
-// - The cover, in every place it is (now playing, the mini player, rows, the
-//   library's tiles, peeks): square, no radius. The design guide says the
-//   cover is square and sharp; the plan's question 6 (is it anything but
-//   square) is hers. M3 would give it medium (shape.corner.medium, 12).
+// - The cover on now playing: extra large, 28 (md.comp.card shape, as M3's
+//   media players set the art). It was square on the plan's say-so (the design
+//   guide says square and sharp, and the plan's question 6, is the cover
+//   anything but square, is hers); this reverses that stand-in. A thumbnail
+//   (mini player, rows, tiles, peeks): small, 8. An artist's avatar: full.
 // - The queue sheet's top corners: extra large, 28 (md.comp.sheet.bottom.
 //   docked.container.shape). The sheet's whole page is rounded by the app.
 // - The mini player, a card: medium, 12 (md.comp.card.container.shape), the
-//   skin's glass and edge layers the same.
-// - A library tile, a card: medium, 12, on its state layers' ground only; its
-//   cover stays square. The list forms, rows, are square (list items have
-//   none).
-// - The play key, a large FAB's neighbour: large, 16
-//   (md.comp.fab.container.shape), with its state layers; a rounded square
-//   where it was a circle. The plain keys (previous, next, add, the queue's,
-//   the header's, select mode's discs) stay full, 50%, as M3's icon buttons
-//   are (md.comp.icon-button.container.shape = full).
-// - Chips, the search field, the pills, jobs' ring and the select bar's island
-//   and its count: full, 50% (md.comp.filter-chip is small, 8, in M3; the
-//   task asked full, so the chips are as they were).
+//   skin's glass layer the same.
+// - A library tile, a card: medium, 12, with its fill and its state layers.
+//   The list forms of it are rows, square.
+// - The play key, large, 16 (md.comp.extended-fab.container.shape). The plain
+//   keys (previous, next, add, the queue's, the header's, select mode's discs)
+//   are full, 50% (md.comp.icon-button.container.shape = full).
+// - The chips are small, 8 (md.comp.filter-chip); the search field, the pills
+//   (buttons), jobs' ring and the select bar's island and count: full, 50%.
 // - The status badge over the cover: extra small, 4 (shape.corner.extra-small).
 // - A name being edited in a row: extra small, 4 (the text field's container,
 //   md.comp.filled-text-field.container.shape, extra small on its top).
+// Settings and the app's menus and sheets: standard-look: material, the second
+// look family in xo-app (with the cover's scheme where it holds 4.5 to 1).
+//
+// Needs code (the word it would need), not done here:
+// - The header: a large title at the left under the icons, in sentence case, a
+//   line-less bar: `align` and a `text-transform: none` on `header label`
+//   (the skin can only say capitals or lower case, centred); the arrows' icons
+//   and the 56 bar are xo-app's.
+// - A navigation bar with a pill active indicator: the library's views are
+//   chips (xo-app tabs, 36 high), not destinations; a bottom bar needs a
+//   skinnable `tabs` on the phone layout, with an icon above a label and an
+//   indicator piece (`tabs tab indicator`), or the navigation as a part.
+// - A selected list item as a pill inset from the sides: a row's ground is
+//   edge to edge; it would need `margin` on a row to count, or a size on a
+//   row's ::before that can follow the row's width.
+// - A bottom sheet's drag handle: a page-level ::after doesn't draw; a
+//   `handle` piece on `queue`.
+// - Tonal container roles from the app: `$scheme-surface-container-low`,
+//   `-container`, `-high`, `-highest` (and `-lowest`), and `$scheme-outline-
+//   variant`, so the tones are the scheme's own and not the primary laid over.
+// - M3's medium weight (500): a fourth Roboto Flex cut (fonts, the cut script).
+// - A seek bar with the gap each side of the handle that expressive M3 has:
+//   `gap` on `seek fill`; a wavy active track: a `wave` on `seek fill`.
+// - Cover masks beyond a round rectangle (the plan's M16); a pill-shaped
+//   indicator on a view chip.
 // Not done: a key in a shape from Material's shape library (the cookies, a
 // sunny, a burst). The skin can draw one: a flattened outline as an SVG on the
 // key's ::before, filled in its colour, with the state layers as the same
@@ -44,8 +118,14 @@
 // (androidx graphics-shapes), not made up. Needs code: a cover or a tile
 // masked to such a shape (M16, a word for a mask); a shape that morphs on a
 // press (M17); a hit area that follows a shaped key (a key's is its box). Not
-// tried: the tray's top corners (nothing in the test pages draws it); and the
-// Material look of settings, menus and sheets, which are paradise's own.
+// tried: the tray's top corners (nothing in the test pages draws it).
+//
+// Fixed under this skin, which it cannot change: which parts each page has and
+// the pages' order and moves; the header's 56 bar, its arrows and its centred
+// label; the chips' size and wrapping; a row's full width; the seek slider's
+// geometry and hit box; the select marks (24, the accent); the scrubber, the
+// swipe keys' icons; the lyrics page's mark and its fade; the toast pill; and
+// the transition.
 //
 // The icons are Lucide's (ISC licence, see icons/LICENSE-lucide.txt), a
 // stand-in for question 9 of the Material plan. The font is Roboto Flex, under
@@ -64,6 +144,8 @@
   // The tonal scheme from the cover, as the $scheme-* tokens below. A stand-in
   // name, the language's.
   cover-colors: scheme;
+  // The app's own pages, its menus and sheets, in the Material family too.
+  standard-look: material;
   language: 1;
 }
 
@@ -74,12 +156,25 @@
 @font roboto-flex-bold "fonts/roboto-flex-bold.ttf";
 @font roboto-flex-black "fonts/roboto-flex-black.ttf";
 
-// The five type roles. Sizes are paradise-phone's, a stand-in.
-$body: roboto-flex 15;
-$small: roboto-flex 13;
+// Material 3's type scale on the five roles the app has. M3 has fifteen (a
+// display, headline, title, body and label in large, medium and small); the
+// five take the one that does the same job here, and every size is the
+// scale's. Roboto Flex has three cuts in this skin, so M3's medium weight
+// (500, for titles and labels) is the bold cut, and its headlines the black.
+// - $body: body large, 16 (a list's headline, the words of a key).
+// - $small: body medium, 14 (supporting text, times, chip words).
+// - $tiny: label medium, 12 (a heading's words, the source line).
+// - $title: headline medium, 28 (the song).
+// - $head: headline small, 24 (the page's name, a lyric, a ring's count).
+// - $label: label large, 14 in the bold cut (chips, text keys).
+// - $title-m: title medium, 16 in the bold cut (a heading above a list).
+$body: roboto-flex 16;
+$small: roboto-flex 14;
 $tiny: roboto-flex 12;
 $title: roboto-flex-black 28;
-$head: roboto-flex-black 25;
+$head: roboto-flex-black 24;
+$label: roboto-flex-bold 14;
+$title-m: roboto-flex-bold 16;
 
 // The scheme's roles as this skin says them where the app has none: with no
 // cover, and under increased contrast. While there is a cover they are the
@@ -127,8 +222,9 @@ $on-accent: $scheme-on-primary-container;
 $fill-dark: 25%;
 $fill-bright: 80%;
 
-$pad: 20;
-$sp: 12;
+// Material 3's 16 dp margin, and its 16 gutter, on the 8 dp grid.
+$pad: 16;
+$sp: 16;
 
 // Either side of a page's middle column, as paradise-phone's.
 $side: ((window.width - window.height) / 2);
@@ -164,13 +260,22 @@ $mini-viz: 25%;
 
 $float: 16;
 
-// Containers over the haze: the surface, see-through. The amounts are
-// stand-ins (the mockup said about 60%), and the numbers to change.
-$card: $scheme-surface 60%;
-$glass: $scheme-surface 60%;
-$glass-edge: $scheme-outline 50%;
-// A chip: the second container, see-through.
-$chip: $scheme-secondary-container 92%;
+// Elevation as tone, not shadow: Material 3 lifts a container off the surface
+// by laying the primary over it at a strength per level (surface tint, the
+// scale's 5, 8, 11 and 12%: the surface-container-low, -container, -high and
+// -highest roles). The scheme has the primary and the surface and no
+// container-low to highest, so each is the primary at that strength over the
+// page's surface, which is the same colour a role would be. Stand-ins.
+$tone-low: $scheme-primary 5%;
+$tone: $scheme-primary 8%;
+$tone-high: $scheme-primary 11%;
+$tone-highest: $scheme-primary 12%;
+// A card, filled: surface-container-highest, with no edge and no shadow. The
+// peeks, which read as part of the list, are the lowest tone.
+$card: $tone-highest;
+$glass: $tone-high;
+// A chip: the secondary container.
+$chip: $scheme-secondary-container;
 
 // State layers, the ink at a strength over what's under it: under a mouse, on
 // a press and where the keys are. Stand-ins; Material's token sets differ
@@ -180,9 +285,8 @@ $press-layer: $text 12%;
 $focus-layer: $text 12%;
 
 // Select mode's island, turned: opaque, over the rows, a step off the page by
-// its shadow in the light.
-$island: $scheme-surface;
-$lift: #00000026;
+// its tone, not a shadow.
+$island: $scheme-secondary-container;
 
 // What the user hid, shown with Show hidden on: an indigo tint on its words and
 // a paler one on its second lines. paradise-phone's, a stand-in.
@@ -200,43 +304,24 @@ $hidden-dim: #56608f;
   $scheme-on-surface: #e2e2e9;
   $scheme-on-surface-variant: #c4c6d0;
   $scheme-outline: #8e9099;
-  $lift: #00000000;
   $hidden: #a5b1ec;
   $hidden-dim: #7f88b8;
-
-  // The haze's dark numbers. Its ink, white here and black in the light, is
-  // the app's: $text, $soft, $dim and $track on now playing, but for $dim.
-  now-playing {
-    haze: saturation 20 value -25 calm -70;
-    $dim: #ffffffcc;
-  }
-  queue {
-    haze: saturation 20 value -25 calm -70 zones all;
-    $rule: #ffffff26;
-  }
-  lyrics {
-    haze: saturation 20 value -25 calm -70 zones all;
-  }
-  library {
-    haze: saturation 20 value -25 calm -70 zones all;
-  }
-  mini-player {
-    haze: saturation 20 value -25 calm -70 zones all;
-  }
 }
 
 // ---------------------------------------------------------------- shared
 
-// A page's header, paradise-phone's: the name in the middle in capitals in a
-// 56 high band, over a short line of the primary. The app puts the arrows and
-// the X at the sides; under a finger or a mouse they have a state layer, a
-// disc of the ink at a low strength.
+// A page's header, a top app bar: the name in headline small, in lower case
+// (the app gives it in neutral case and the skin can only say capitals or
+// lower case, where Material 3 sets a title in sentence case), in a 56 high
+// band over the surface, with no line under it (M3's bar has none). The app
+// puts the arrows and the X at the sides; under a finger or a mouse they have
+// a state layer, a disc of the ink at a low strength.
 $header-turned: (22 + 16 * $tall + $head.line);
 header {
   label {
     height: (26 + $head.line);
     font: $head;
-    text-transform: uppercase;
+    text-transform: lowercase;
     align: center;
     landscape {
       height: (10 + 16 * $tall + $head.line);
@@ -245,7 +330,7 @@ header {
   line {
     size: 36 3;
     radius: 1;
-    background: $scheme-primary;
+    background: none;
     anchor: label bottom center;
     margin: 0 0 6 0;
   }
@@ -272,11 +357,11 @@ scrollbar {
   width: 44;
 }
 
-// A list's row: a rule under it short of the margins, and a state layer on a
-// press, under a mouse and where the keys are. What's playing has the
-// primary's line at its left.
+// A list's row: no rule under it (Material 3's list items are told apart by
+// their height and the space between), and a state layer on a press, under a
+// mouse and where the keys are. What's playing is a container, below.
 row {
-  border-bottom: 1 $rule inset $pad;
+  border-bottom: none;
 }
 row:hover {
   background: $hover-layer;
@@ -287,13 +372,6 @@ row:pressed {
 row:focused {
   background: $focus-layer;
 }
-row:current::before {
-  width: 3;
-  radius: 1;
-  background: $scheme-primary;
-  margin: 12 0;
-}
-
 insert {
   height: 2;
   radius: 1;
@@ -321,16 +399,12 @@ sleep-more {
 
 // ---------------------------------------------------------------- now playing
 
-// The cover's haze behind everything, its light numbers, and the page as
-// paradise-phone arranges it: a large cover over the song, the seek bar, the
-// time, where it comes from and the keys. See paradise-phone for what each
-// area is for.
+// The page on the surface, plain: no haze, no blur (Material 3 uses neither).
+// Arranged as paradise-phone's areas are: a large cover over the song, the
+// seek bar, the time, where it comes from and the keys. See paradise-phone
+// for what each area is for.
 now-playing {
-  background: haze;
-  haze: saturation 15 value 30 calm 70;
-  // The dim ink here is the haze's at 80% and not the app's 60%, as
-  // paradise-phone has it, for the ratio over the haze on most covers.
-  $dim: #000000cc;
+  background: $bg;
   upright-from: 600;
   areas:
     ".           header      ."           ($header-h)
@@ -341,7 +415,7 @@ now-playing {
     ".           nothing     ."           auto
     ".           .           ."           fill
     ".           info        ."           auto
-    ".           seek        ."           36
+    ".           seek        ."           48
     ".           time        ."           auto
     ".           source      ."           auto
     ".           transport   ."           auto
@@ -362,7 +436,7 @@ now-playing {
       "cover  .          ."          fill
       "cover  nothing    nothing"    auto
       "cover  info       info"       auto
-      "cover  seek       seek"       36
+      "cover  seek       seek"       48
       "cover  time       time"       auto
       "cover  source     source"     auto
       "cover  transport  transport"  auto
@@ -378,15 +452,18 @@ now-playing {
     header, station-name, playing-on {
       margin: 0 0 0 (-$pad);
     }
-    info, seek {
+    info {
+      margin: 0 $pad 4 0;
+    }
+    seek {
       margin: 0 $pad 0 0;
     }
     time {
       padding: 0;
-      margin: 4 ($pad + 7) 0 7;
+      margin: 4 ($pad + 2) 0 2;
     }
     time:station {
-      margin: 4 ($pad + 7) 0 0;
+      margin: 4 ($pad + 2) 0 0;
     }
     total {
       padding: 0 16 8 24;
@@ -400,15 +477,17 @@ now-playing {
     }
   }
 
-  // With nothing queued: the words and the keys that play the library, Play
-  // all in the primary container and Shuffle play all in the chips' tone.
+  // With nothing queued: the words and the keys that play the library, as
+  // Material 3's buttons: 40 high, a pill, the label in label large; Play all
+  // filled (the primary and its ink), Shuffle play all tonal (the secondary
+  // container).
   nothing {
     margin: 0 0 $sp 0;
-    gap: $sp;
+    gap: 8;
     areas:
       "words"        auto
-      "play-all"     (20 + $small.line)
-      "shuffle-all"  (20 + $small.line);
+      "play-all"     (23 + $label.line)
+      "shuffle-all"  (23 + $label.line);
     words {
       font: $body;
       color: $soft;
@@ -419,14 +498,14 @@ now-playing {
     play-all, shuffle-all {
       width: (220 * text-scale);
       max-width: 100%;
-      padding: 0 16;
+      padding: 0 24;
       radius: 50%;
-      font: $small;
+      font: $label;
       align: center;
     }
     play-all {
-      background: $scheme-primary-container;
-      color: $scheme-on-primary-container;
+      background: $scheme-primary;
+      color: $scheme-on-primary;
     }
     shuffle-all {
       background: $chip;
@@ -446,7 +525,7 @@ now-playing {
     }
   }
 
-  $song-gap: 6;
+  $song-gap: 4;
   $chips-least: 210;
 
   $key: (44 + (window.width - 240) / 15);
@@ -457,6 +536,8 @@ now-playing {
   // The most a cover's edge is, a stand-in as paradise-phone's.
   $cover-most: 560;
 
+  // The cover, large, on the extra large shape (28): Material 3's now playing
+  // puts the art in a rounded card. A stand-in; the plan's question 6.
   cover {
     aspect: 1;
     min-height: 120;
@@ -464,6 +545,7 @@ now-playing {
     give-way: 64;
     margin: $sp $pad;
     align: center top;
+    radius: $shape-xl;
   }
 
   playing-on {
@@ -504,35 +586,32 @@ now-playing {
   }
 
   // Shuffle and repeat over the right end of the title's line, and the
-  // track's menu, as paradise-phone has them: round-ended chips, the second
-  // container, see-through, with a state layer over them. On, a chip is the
-  // primary container.
-  $more-on: (more-keys * min(1, max(0, (info.width - ($chips-least * text-scale + 56)) * 100)));
+  // track's menu: Material 3's icon toggle buttons, 40 round, outlined while
+  // off and the primary container while on, with a state layer over them.
+  $more-on: (more-keys * min(1, max(0, (info.width - ($chips-least * text-scale + 48)) * 100)));
   shuffle, repeat, more {
     width: ((info.width - $chips-least * text-scale) * 100);
-    max-width: 48;
-    height: 32;
+    max-width: 40;
+    height: 40;
     radius: 50%;
-    background: $chip;
-    color: $scheme-on-secondary-container;
-    icon-size: 18;
+    background: none;
+    border: 1 $scheme-outline;
+    color: $scheme-on-surface-variant;
+    icon-size: 20;
     align: center;
   }
   more {
-    width: ((info.width - ($chips-least * text-scale + 56)) * 100 * more-keys);
+    width: ((info.width - ($chips-least * text-scale + 48)) * 100 * more-keys);
     anchor: title right center;
     margin: 0 0 0 8;
-    background: none;
-    border: 1 $soft;
-    color: $text;
   }
   repeat {
     anchor: title right center;
-    margin: 0 (56 * $more-on) 0 8;
+    margin: 0 (48 * $more-on) 0 8;
   }
   shuffle {
     anchor: title right center;
-    margin: 0 (56 + 56 * $more-on) 0 8;
+    margin: 0 (48 + 48 * $more-on) 0 8;
   }
   shuffle::after, repeat::after, more::after {
     radius: 50%;
@@ -548,7 +627,7 @@ now-playing {
   }
 
   info {
-    margin: 0 $pad;
+    margin: 0 $pad 4 $pad;
     down: title byline edition extra;
     title {
       font: $title;
@@ -574,10 +653,10 @@ now-playing {
     font: $small;
     color: $dim;
     padding: 0 0 (48 - $small.line) 0;
-    margin: 4 ($pad + 7) 0 ($pad + 7);
+    margin: 4 ($pad + 2) 0 ($pad + 2);
   }
   time:station {
-    margin: 4 ($pad + 7) 0 $pad;
+    margin: 4 ($pad + 2) 0 $pad;
   }
   total {
     font: $small;
@@ -598,25 +677,28 @@ now-playing {
     give-way: 0;
   }
 
-  // The seek bar in a slider's look: the primary for what's played, the
-  // knob in it, the rest the track's.
+  // The seek bar as Material 3's (expressive) slider: a thick track, 16 high
+  // and round-ended, the primary for what's played and the secondary container
+  // for the rest, and a handle that's a bar 4 wide and 44 tall in the primary.
+  // The ends of the track go in by half the handle, so it stays in the bar.
   seek {
     margin: 0 $pad;
     track {
-      height: $bar;
-      radius: 2;
-      background: $track;
-      margin: 0 7;
+      height: 16;
+      radius: 8;
+      background: $scheme-secondary-container;
+      margin: 0 2;
     }
     buffer {
-      background: $track;
+      background: $scheme-secondary-container;
     }
     fill {
       background: $scheme-primary;
+      radius: 8;
     }
     knob {
-      size: 14;
-      radius: 50%;
+      size: 4 44;
+      radius: 2;
       background: $scheme-primary;
     }
   }
@@ -648,15 +730,35 @@ now-playing {
     background: none;
     radius: 50%;
   }
+  // Previous and next are filled tonal icon buttons (the secondary container),
+  // round; add has no fill.
   add, prev, next {
     width: $key;
-    height: 60;
+    height: $key;
     min-width: 40;
     max-width: 52;
+    min-height: 40;
+    max-height: 52;
     icon-size: 28;
     color: $text;
     align: center;
     radius: 50%;
+  }
+  prev, next {
+    background: $scheme-secondary-container;
+    color: $scheme-on-secondary-container;
+  }
+  prev::after, next::after {
+    radius: 50%;
+  }
+  prev:hover::after, next:hover::after {
+    background: $hover-layer;
+  }
+  prev:pressed::after, next:pressed::after {
+    background: $press-layer;
+  }
+  prev:focused::after, next:focused::after {
+    background: $focus-layer;
   }
   add { icon: "icons/circle-plus.svg"; }
   // With the track in the quick add's playlist, a disc of the primary
@@ -668,30 +770,31 @@ now-playing {
   }
   add:on::before {
     radius: 50%;
-    margin: 12 8;
+    margin: 8;
     background: $scheme-primary-container;
   }
   prev { icon: "icons/skip-back.svg"; }
   next { icon: "icons/skip-forward.svg"; }
   // The keys with no fill have a state layer, a disc of the ink.
-  add:hover, prev:hover, next:hover, button:hover {
+  add:hover, button:hover {
     background: $hover-layer;
   }
-  add:pressed, prev:pressed, next:pressed, button:pressed {
+  add:pressed, button:pressed {
     background: $press-layer;
   }
-  add:focused, prev:focused, next:focused, button:focused {
+  add:focused, button:focused {
     background: $focus-layer;
   }
-  // Play, a large filled key: the primary container with its ink, the
-  // plan's light container with dark ink. A state layer over it.
+  // Play, an extended FAB's shape without its label: 56 high, wider than it
+  // is tall (the key's width plus 20, 64 to 96), a large corner (16), the
+  // primary container with its ink. A state layer over it.
   play {
-    width: $key-play;
-    height: $key-play;
-    min-width: 52;
-    max-width: 76;
-    min-height: 52;
-    max-height: 76;
+    width: ($key-play + 20);
+    height: 56;
+    min-width: 64;
+    max-width: 96;
+    min-height: 56;
+    max-height: 56;
     radius: $shape-l;
     background: $scheme-primary-container;
     color: $scheme-on-primary-container;
@@ -759,17 +862,13 @@ now-playing visualizer {
 
 // ---------------------------------------------------------------- queue
 
-// The queue, a sheet over now playing with the haze carried on, as
-// paradise-phone has it, and its surface over the haze, see-through. Its top
-// corners are round (paradise-phone's 28, which is the Material scale's
-// extra large for a sheet).
+// The queue, a bottom sheet over now playing: the surface with the lowest
+// tone laid over it (surface-container-low), no haze and no dimming of its
+// own, its top corners extra large (28). (Its drag handle, 32 by 4, a page's
+// ::after anchored to its top, doesn't draw: the layer is left out.)
 queue {
-  background: haze;
-  haze: saturation 15 value 30 calm 75 zones all;
+  background: $bg;
   radius-top: $shape-xl;
-  border-top: 1 $edge;
-  $rule: #00000026;
-  $edge: #00000040;
   upright-from: 600;
   areas:
     ".       header       header       header       ."       ($header-h)
@@ -790,17 +889,19 @@ queue {
   mini-player cover, mini-player title {
     go: back;
   }
+  // The same icon toggle buttons as now playing's, 40 round.
   shuffle, repeat {
-    size: 48 32;
-    margin: 8 0 8 $pad;
+    size: 40;
+    margin: 4 0 4 $pad;
     radius: 50%;
-    background: $chip;
-    color: $scheme-on-secondary-container;
-    icon-size: 18;
+    background: none;
+    border: 1 $scheme-outline;
+    color: $scheme-on-surface-variant;
+    icon-size: 20;
     align: center;
   }
   repeat {
-    margin: 8 0 8 8;
+    margin: 4 0 4 8;
   }
   shuffle::after, repeat::after {
     radius: 50%;
@@ -821,28 +922,31 @@ queue {
     margin: 0;
   }
 }
-// The sheet's surface: a see-through veil over the haze, under everything
-// else on it.
+// The sheet's tone, under everything else on it.
 queue::before {
-  background: $card;
+  background: $tone-low;
 }
 
 queue list, library tree, library tracks {
   fade-foot: 8;
 }
 
+// A two-line list item with a leading image: 72 high, the image 56 square on
+// the small corner (8), 16 from the edge and 16 from the words, as Material
+// 3's list item is.
 queue list row, library tracks row {
-  height: 60;
+  height: 72;
   min-height: (22 + $body.line + $small.line);
   areas:
     "cover  .  .       more  length"  10
     "cover  .  title   more  length"  auto
     "cover  .  artist  more  length"  auto
     "cover  .  .       more  length"  fill
-    / 36 12 fill ($more-w) ($length-w);
+    / 56 16 fill ($more-w) ($length-w);
   padding: 0 0 0 $pad;
   cover {
-    size: 36;
+    size: 56;
+    radius: $shape-s;
     align: left center;
     background: $key;
     color: $on-key;
@@ -871,20 +975,22 @@ queue list row, library tracks row {
 queue list row:unplayable {
   color: $dim;
 }
-// The track playing in the queue: the secondary container under it, with its
-// ink, and the primary's line at the left.
-queue list row:current {
+// The track playing in the queue: a container, the secondary container with
+// its ink, the full width of the list. (Material 3's selected item is a pill
+// 12 in from the sides; a row's ground goes edge to edge and a layer's width
+// can't be set from the row's, so this is square. Needs code, in the list.)
+// The app's line at the row's left is gone.
+queue list row:current, library tracks row:current {
   background: $scheme-secondary-container;
   color: $scheme-on-secondary-container;
 }
-queue list row:current artist, queue list row:current length,
-queue list row:current more {
-  color: $scheme-on-secondary-container;
+queue list row:current::before, library tracks row:current::before {
+  background: none;
 }
-queue list row:current::before {
-  width: 6;
-  radius: 2;
-  margin: 6 0;
+queue list row:current artist, queue list row:current length,
+queue list row:current more, library tracks row:current artist,
+library tracks row:current length, library tracks row:current more {
+  color: $scheme-on-secondary-container;
 }
 
 toast {
@@ -914,12 +1020,12 @@ now-playing toast {
 
 // ---------------------------------------------------------------- lyrics
 
-// The lyrics, a page of their own left of now playing, the queue's look: its
-// haze, the lines in the display cut, the ink strengths the page's. The line
-// sung is marked by the primary's bars at the edges.
+// The lyrics, a page of their own left of now playing, on the surface: the
+// lines in headline small, centred (the app's lyrics mark is, so left would
+// part them), the ink strengths the page's. The line sung is marked by the
+// primary's bars at the edges.
 lyrics {
-  background: haze;
-  haze: saturation 15 value 30 calm 75 zones all;
+  background: $bg;
   $lyric-bar-in: 8;
   areas:
     "header  header       header"  ($header-h)
@@ -957,15 +1063,13 @@ lyrics mini-player cover, lyrics mini-player title {
 
 // Under the views, the search, then the tree, the tracks or the words for an
 // empty view; at the foot the mini player, and in select mode its bar. The
-// page is the cover's haze as the queue is, with the calm over all of it
-// since a list is words all over.
+// page is the surface, plain.
 library {
-  background: haze;
-  haze: saturation 15 value 30 calm 75 zones all;
+  background: $bg;
   areas:
     "header  header       header"  ($header-h)
     ".       views        ."       auto
-    ".       search       ."       (34 + $body.line)
+    ".       search       ."       56
     ".       tree         ."       fill
     ".       tracks       ."       fill
     ".       empty        ."       fill
@@ -977,7 +1081,7 @@ library {
     areas:
       "mini-player  header"     ($header-h)
       "mini-player  views"      auto
-      "mini-player  search"     (34 + $body.line)
+      "mini-player  search"     56
       "mini-player  tree"       fill
       "mini-player  tracks"     fill
       "mini-player  empty"      fill
@@ -987,7 +1091,7 @@ library {
     areas:
       "header  header       header"  auto
       ".       views        ."       auto
-      ".       search       ."       (34 + $body.line)
+      ".       search       ."       56
       ".       tree         ."       fill
       ".       tracks       ."       fill
       ".       empty        ."       fill
@@ -998,7 +1102,7 @@ library {
       areas:
         "header"  auto
         "views"   auto
-        "search"  (34 + $body.line)
+        "search"  56
         "tree"    fill
         "tracks"  fill
         "empty"   fill;
@@ -1026,22 +1130,22 @@ library views {
   }
 }
 
-// The mini player, a container: the surface over the cover's haze, see-through,
-// with a line of the outline round it, the keys in the ink. Arranged as
-// paradise-phone's, square corners.
+// The mini player, a filled container: surface-container-high (the tone laid
+// over the surface), medium corners, no edge and no shadow, the keys in the
+// ink, its cover on the small corner.
 mini-player {
   height: 64;
   padding: 0 4 0 8;
   margin: 0 $float $float $float;
   radius: $shape-m;
-  background: haze;
-  haze: saturation 15 value 30 calm 75 zones all;
+  background: $bg;
   $bg: $panel;
   areas: "cover title add play next" fill / auto fill 44 44 44;
   cover {
     height: 48;
     width: ((window.width - 310) * 100);
     max-width: 48;
+    radius: $shape-s;
     background: $key;
     color: $on-key;
     align: left center;
@@ -1080,6 +1184,8 @@ mini-player {
   elapsed {
     height: 4;
     anchor: mini-player bottom;
+    margin: 0 $shape-m;
+    radius: 2;
     background: $track;
     color: $scheme-primary;
   }
@@ -1132,7 +1238,6 @@ mini-player:station {
 mini-player::before {
   radius: $shape-m;
   background: $glass;
-  border: 1 $glass-edge;
 }
 mini-player visualizer {
   anchor: mini-player;
@@ -1173,9 +1278,8 @@ jobs {
   margin: -60 0 0 0;
   size: 52;
   radius: 50%;
-  background: $panel;
-  border: 1 $rule;
-  color: $text;
+  background: $scheme-primary-container;
+  color: $scheme-on-primary-container;
   font: $head;
   landscape {
     margin: -16 -16 0 0;
@@ -1207,9 +1311,7 @@ tray {
   anchor: mini-player bottom;
   margin: 0 0 64 0;
   background: $panel;
-  border: 1 $rule;
-  border-top: 2 $scheme-primary;
-  border-bottom: none;
+  border: none;
   color: $text;
 }
 tray:alone {
@@ -1242,6 +1344,8 @@ lyrics tray {
 views {
   margin: 0 16;
   padding: 4 0;
+  // The chips' outline is the accent where xo-app draws it: the outline.
+  $accent: $scheme-outline;
   landscape {
     compact: (100 - 100 * $tall);
   }
@@ -1253,23 +1357,37 @@ views {
   // The others outlined with no fill, as a Material filter chip is, and their
   // ink the page's: the filter's and the sort's are bare and share it, so it
   // has to read on the page and not on a fill.
+  // Filter chips: the label in label large, outlined while off, the secondary
+  // container while on, on the small corner (8) where Material 3's chip has it.
+  // The chip's 36 high is xo-app's (M3's is 32).
   tab {
-    font: $body;
+    font: $label;
     color: $text;
+    border: 1 $scheme-outline;
+    radius: $shape-s;
   }
   tab:selected {
-    color: $scheme-on-primary-container;
+    color: $scheme-on-secondary-container;
+    border: none;
   }
 }
 
-// A chip that's on is the one look wherever it is: the view shown, the
-// queue's shuffle and repeat and now playing's, and the quick add while the
-// track is in its playlist: the primary container.
-views tab:selected::after,
+// The view shown: the secondary container, on the small corner.
+views tab:selected::after {
+  background: $scheme-secondary-container;
+  radius: $shape-s;
+}
+// A toggle that's on is the one look wherever it is: the queue's shuffle and
+// repeat and now playing's, and the quick add while the track is in its
+// playlist: the primary container, with no outline.
 queue shuffle:on, queue repeat:on,
 now-playing shuffle:on, now-playing repeat:on,
 now-playing add:on::before {
   background: $scheme-primary-container;
+}
+queue shuffle:on, queue repeat:on,
+now-playing shuffle:on, now-playing repeat:on {
+  border: none;
 }
 queue shuffle:on, queue repeat:on,
 now-playing shuffle:on, now-playing repeat:on,
@@ -1284,17 +1402,17 @@ views:scrolled::after {
   margin: 0 -16;
 }
 
-// The search's field: a pill of the key's tone, the magnifier in it and the
-// words after.
+// The search's field, Material 3's search bar: 56 high, a pill in the
+// container-high tone, the magnifier 24 in it and the words after.
 library search {
-  margin: 4 16 8 16;
+  margin: 0 16 8 16;
   radius: 50%;
-  background: $key;
-  padding: 0 40 0 40;
-  icon-size: 16;
+  background: $tone-high;
+  padding: 0 48 0 52;
+  icon-size: 24;
   color: $text;
   clear {
-    icon-size: 16;
+    icon-size: 24;
     color: $dim;
     align: center;
   }
@@ -1314,9 +1432,10 @@ library search:empty {
   color: $dim;
 }
 
-// A row, 48 high, a playlist or what the search found under its headings.
+// A row, 56 high (a one-line list item), a playlist or what the search found
+// under its headings.
 tree row {
-  height: 48;
+  height: 56;
   min-height: (30 + $body.line);
   indent: 0;
   areas: "select name note more" fill / 40 fill auto ($more-w);
@@ -1353,21 +1472,32 @@ tree row {
 tree row:drop-target {
   border: 1 $scheme-primary;
 }
-tree row.artist, tree row.album {
-  areas: "select cover name note more" fill / 40 48 fill auto ($more-w);
+// An artist: a 40 round avatar (M3's leading avatar) on a one-line item.
+tree row.artist {
+  areas: "select cover name note more" fill / 40 56 fill auto ($more-w);
   cover {
     size: 40 40;
+    radius: 50%;
     align: left center;
     background: $key;
     color: $on-key;
   }
 }
+// An album: a two-line item, 72 high, its image 56 on the small corner.
 tree row.album {
+  height: 72;
   min-height: (14 + $body.line + $small.line);
   areas:
     "select cover name note more"      fill
     "select cover subtitle note more"  fill
-    / 40 48 fill auto ($more-w);
+    / 40 72 fill auto ($more-w);
+  cover {
+    size: 56 56;
+    radius: $shape-s;
+    align: left center;
+    background: $key;
+    color: $on-key;
+  }
   name {
     align: left bottom;
   }
@@ -1383,15 +1513,16 @@ tree row:offline, tree icon:offline {
   color: $dim;
 }
 
+// A heading, a list's subheader: label large in the second ink, with no
+// capitals.
 tree row.heading {
-  height: 40;
-  min-height: (25 + $tiny.line);
+  height: 48;
+  min-height: (25 + $label.line);
   border: none;
   areas: "select name note" fill / 40 fill auto;
   name {
-    font: $tiny;
+    font: $label;
     color: $dim;
-    text-transform: uppercase;
     margin: 0 0 8 0;
     align: left bottom;
   }
@@ -1403,7 +1534,7 @@ empty {
   areas:
     "words"       auto
     "throbber"    28
-    "add-folder"  (20 + $small.line);
+    "add-folder"  (23 + $label.line);
   words {
     font: $small;
     color: $soft;
@@ -1414,14 +1545,15 @@ empty {
     width: 28;
     align: center;
   }
+  // A filled button: 40 high, a pill, label large, the primary and its ink.
   add-folder {
     width: (200 * text-scale);
     max-width: 100%;
-    padding: 0 16;
+    padding: 0 24;
     radius: 50%;
-    font: $small;
-    background: $scheme-primary-container;
-    color: $scheme-on-primary-container;
+    font: $label;
+    background: $scheme-primary;
+    color: $scheme-on-primary;
     align: center;
   }
   add-folder::after {
@@ -1438,22 +1570,24 @@ empty {
   }
 }
 
-// The albums and artists as icons, sized from the columns, as paradise-phone's.
+// The albums and artists as icons, sized from the columns: a tile is a filled
+// card, 8 in all round, its image on the small corner and the words under it.
 tree {
   gap: $sp;
 }
 tree icon {
   size: (85 * text-scale + (window.width + window.height - 1500) / 10)
-    (width + 8 + 6 + $small.line + $tiny.line + 12);
+    (width + 16 + 6 + $small.line + $tiny.line + 8);
   min-width: (85 * text-scale);
   margin: 0 $pad;
-  padding: 8 0 0 0;
+  padding: 8;
   areas:
     "cover"     (width)
     "name"      auto
     "subtitle"  auto;
   cover {
     align: left top;
+    radius: $shape-s;
     background: $key;
     color: $on-key;
     progress: border $scheme-primary;
@@ -1469,13 +1603,22 @@ tree icon {
     overflow: ellipsis;
   }
 }
-// A tile is a card: the state layers' ground takes the medium corner; the
-// cover in it stays square. The list forms of an icon are rows, square.
+// The card's fill, surface-container-low (an elevated card's tone) on the
+// medium corner (12), which the state layers' ground takes too. The list
+// forms of an icon are rows, which have neither.
 tree icon {
   radius: $shape-m;
 }
+tree icon::before {
+  background: $tone-low;
+  radius: $shape-m;
+  margin: 0 0 8 0;
+}
 tree:list icon, tree:list:dense icon {
   radius: 0;
+}
+tree:list icon::before, tree:list:dense icon::before {
+  background: none;
 }
 tree icon:hover {
   background: $hover-layer;
@@ -1487,19 +1630,20 @@ tree icon:focused {
   background: $focus-layer;
 }
 
+// The list form: a three-line item with its image 56 square, 72 high.
 tree:list icon {
-  size: 100% 80;
+  size: 100% 72;
   min-width: 0;
   min-height: (20 + $small.line + 4 + $tiny.line + $tiny.line);
   margin: 0;
-  padding: 10 $pad;
+  padding: 8 $pad;
   areas:
     "cover . .        more"  fill
     "cover . name     more"  auto
     "cover . detail   more"  auto
     "cover . subtitle more"  auto
     "cover . .        more"  fill
-    / 44 12 fill ($more-w);
+    / 56 16 fill ($more-w);
   cover {
     align: left center;
   }
@@ -1600,42 +1744,22 @@ peek item.genre {
 }
 
 // The peek a tap on an artist or an album opens under its line of icons: a
-// container, the surface see-through over the haze, a ridge above and below
-// and a shade 6 deep along each edge as paradise-phone's, with a short line of
-// the primary under the icon it's of.
-tree icon:expanded::after {
-  size: 36 3;
-  radius: 1;
-  background: $scheme-primary;
-  anchor: icon bottom center;
-  margin: 0 0 2 0;
+// container of its own, the container tone, with no edge, ridge or shade
+// (elevation is tone). The icon it's of takes the secondary container in
+// place of paradise-phone's short line.
+tree icon:expanded::before {
+  background: $scheme-secondary-container;
 }
 tree peek {
-  background: $card;
-  border-top: 2 $track;
-  border-bottom: 2 $track;
-  padding: 6 0;
-}
-tree peek::before {
-  height: 6;
-  background: linear(down, $badge-back, #00000000);
-  opacity: 14%;
-  anchor: peek top;
-}
-tree peek::after {
-  height: 6;
-  background: linear(down, #00000000, $badge-back);
-  opacity: 14%;
-  anchor: peek bottom;
+  background: $tone;
+  padding: 8 0;
 }
 tree peek peek {
-  background: $card;
-  border-top: 1 $key inset $pad;
-  border-bottom: 1 $key inset $pad;
+  background: $tone-high;
   padding: 4 0 4 $pad;
 }
 peek item {
-  height: 52;
+  height: 56;
   min-height: (34 + $body.line);
   padding: 0 $pad;
   title {
@@ -1652,30 +1776,31 @@ peek item:pressed {
 peek item:focused {
   background: $focus-layer;
 }
-// The quick actions: Play, Queue and Select, each an icon and its word in a
-// round-ended pill, Play the primary container and split, its other half a
-// chevron, the others the second container. A state layer on each.
+// The quick actions: Play, Queue and Select, Material 3's buttons, 40 high, a
+// pill, an icon and its label (label large). Play is filled and split, the
+// primary and its ink, its other half a chevron; the others are tonal (the
+// secondary container). A state layer on each.
 peek item.actions {
   height: 56;
-  min-height: (40 + $small.line);
-  padding: 10 $pad;
+  min-height: (40 + $label.line);
+  padding: 8 $pad;
   gap: 8;
   areas: "play play-more queue unhide . more"
          fill / auto auto auto auto fill ($more-w);
   play, play-more, queue, unhide {
-    height: (20 + $small.line);
-    padding: 0 14;
+    height: (23 + $label.line);
+    padding: 0 16;
     radius: 50%;
     background: $chip;
     color: $scheme-on-secondary-container;
-    font: $small;
-    icon-size: 14;
-    gap: 6;
+    font: $label;
+    icon-size: 18;
+    gap: 8;
     align: left center;
   }
   play {
-    background: $scheme-primary-container;
-    color: $scheme-on-primary-container;
+    background: $scheme-primary;
+    color: $scheme-on-primary;
     icon: "icons/play-filled.svg";
     min-width: 72;
   }
@@ -1683,9 +1808,9 @@ peek item.actions {
     label: none;
     padding: 0 17;
     margin: 0 0 0 -8;
-    background: $scheme-primary-container;
-    color: $scheme-on-primary-container;
-    border-left: 2 $scheme-on-primary-container 62% inset 8;
+    background: $scheme-primary;
+    color: $scheme-on-primary;
+    border-left: 2 $scheme-on-primary 62% inset 8;
     align: center;
   }
   play::after, play-more::after, queue::after, unhide::after {
@@ -1704,24 +1829,25 @@ peek item.actions {
     background: $focus-layer;
   }
   more {
-    height: (20 + $small.line);
+    height: (23 + $label.line);
     color: $dim;
     label: none;
   }
 }
 peek item.album {
-  height: 64;
+  height: 72;
   min-height: (22 + $body.line + 2 + $tiny.line);
-  padding: 10 $pad;
+  padding: 8 $pad;
   areas:
     "select cover . title     more"  fill
     "select cover . subtitle  more"  fill
-    / 40 44 12 fill ($more-w);
+    / 40 56 16 fill ($more-w);
   more {
     color: $dim;
     label: none;
   }
   cover {
+    radius: $shape-s;
     background: $key;
     color: $on-key;
   }
@@ -1761,6 +1887,7 @@ peek item.entry {
   areas: "select cover . title more length" fill
          / 40 36 12 fill ($more-w) ($length-w);
   cover {
+    radius: $shape-s;
     background: $key;
     color: $on-key;
   }
@@ -1783,11 +1910,12 @@ peek item.show-all {
     color: $scheme-primary;
   }
 }
+peek item:current {
+  background: $scheme-secondary-container;
+  color: $scheme-on-secondary-container;
+}
 peek item:current::before {
-  width: 3;
-  radius: 1;
-  background: $scheme-primary;
-  margin: 12 0;
+  background: none;
 }
 peek item:unplayable {
   color: $dim;
@@ -1878,7 +2006,7 @@ library tracks row {
     "select  cover  .  title   more  length"  auto
     "select  cover  .  artist  more  length"  auto
     "select  cover  .  .       more  length"  fill
-    / 40 36 12 fill ($more-w) ($length-w);
+    / 40 56 16 fill ($more-w) ($length-w);
 }
 
 // ---------------------------------------------------------------- select
@@ -1900,14 +2028,14 @@ peek item.entry:waiting select, peek item.entry:downloading select {
   background: $wait;
 }
 
-// Select mode's bar over the library's foot, the surface with a rule over it.
-// Its keys are icons alone, each in a disc of the second container, Play in
-// the primary container. Turned, an island of its own at the right. The sizes
-// are paradise-phone's.
+// Select mode's bar over the library's foot, a bottom app bar: 80 high, the
+// container-high tone, no rule. Its keys are icons alone with the state layer
+// round them, Play a disc of the primary container. Turned, an island of its
+// own at the right, in the secondary container and with no shadow.
 selectbar {
   height: 80;
-  background: $panel;
-  border-top: 1 $rule;
+  background: $tone-high;
+  border-top: none;
   bleed: bottom;
   gap: (min(4, max(0, window.width - 240) / 13));
   padding: 0 (min($pad - 2, max(0, window.width - 240) / 3)) 0 0;
@@ -1948,14 +2076,14 @@ selectbar {
     background: $scheme-primary-container;
   }
   select-all::before, add-to::before, more::before, clear::before {
-    background: $scheme-secondary-container;
+    background: none;
   }
   select-all, add-to, more, clear {
-    color: $scheme-on-secondary-container;
+    color: $scheme-on-surface-variant;
   }
   select-all:pressed::before, add-to:pressed::before, more:pressed::before,
   clear:pressed::before {
-    background: $scheme-primary-container;
+    background: none;
   }
   select-all::after, play::after, add-to::after, more::after, clear::after {
     margin: 6 2;
@@ -1981,7 +2109,6 @@ selectbar {
     gap: (min(4, max(0, window.width - 427) / 28));
     radius: 50%;
     background: $island;
-    shadow: 0 2 12 $lift;
     border-top: none;
     bleed: none;
     across: select-all play add-to more clear;
@@ -1992,14 +2119,13 @@ selectbar {
       padding: 0 16;
       radius: 50%;
       background: $island;
-      shadow: 0 2 12 $lift;
-      color: $text;
+      color: $scheme-on-secondary-container;
       align: center;
     }
     select-all, play, add-to, more, clear {
       size: 40 48;
       icon-size: 22;
-      color: $text;
+      color: $scheme-on-secondary-container;
     }
     play {
       color: $scheme-on-primary-container;
@@ -2035,8 +2161,8 @@ mini-player:picked {
 
 // With increased contrast, the system's or the app's own: the scheme isn't
 // taken, so these are the roles, each ink 7 to 1 or better on the role it is
-// on, and the lines 3 to 1. On a hazed page the ink is the haze's at 100, 90,
-// 80 and 45%. Stand-ins.
+// on, and the lines 3 to 1. The pages are plain surface, so the inks are the
+// roles'. Stand-ins.
 @contrast {
   $scheme-primary: #00327a;
   $scheme-on-primary: #ffffff;
@@ -2048,25 +2174,10 @@ mini-player:picked {
   $scheme-on-surface: #000000;
   $scheme-on-surface-variant: #1b1d22;
   $scheme-outline: #565963;
-  $card: $scheme-surface 80%;
-  $glass: $scheme-surface 80%;
-  $chip: $scheme-secondary-container 85%;
-  $lift: #00000040;
+  $rule: $scheme-outline;
+  $track: $scheme-outline;
   $hidden: #1f2a66;
   $hidden-dim: #3c446e;
-  now-playing, queue, lyrics, library, mini-player {
-    $text: #000000;
-    $soft: #000000e6;
-    $dim: #000000cc;
-    $track: #00000073;
-  }
-  now-playing {
-    haze: saturation 15 value 30 calm 75 zones all;
-  }
-  queue {
-    $rule: #00000059;
-    $edge: #00000080;
-  }
   tree row:hidden, tree icon:hidden, library tracks row:hidden,
   peek item:hidden {
     opacity: 85%;
@@ -2085,29 +2196,15 @@ mini-player:picked {
     $scheme-on-surface: #ffffff;
     $scheme-on-surface-variant: #e8eaf4;
     $scheme-outline: #b0b3bd;
-    $lift: #00000000;
     $hidden: #bec8fa;
     $hidden-dim: #96a0d2;
-    now-playing, queue, lyrics, library, mini-player {
-      $text: #ffffff;
-      $soft: #ffffffe6;
-      $dim: #ffffffcc;
-      $track: #ffffff73;
-    }
-    now-playing {
-      haze: saturation 20 value -25 calm -70 zones all;
-    }
-    queue {
-      $rule: #ffffff59;
-      $edge: #ffffff99;
-    }
   }
 }
 
 // With bold text: the small words Roboto Flex Bold, the big ones are black
 // already, at the sizes they are. A stand-in.
 @bold {
-  $body: roboto-flex-bold 15;
-  $small: roboto-flex-bold 13;
+  $body: roboto-flex-bold 16;
+  $small: roboto-flex-bold 14;
   $tiny: roboto-flex-bold 12;
 }
