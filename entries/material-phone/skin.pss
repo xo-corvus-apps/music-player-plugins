@@ -101,10 +101,6 @@
 //   line-less bar: `align` and a `text-transform: none` on `header label`
 //   (the skin can only say capitals or lower case, centred); the arrows' icons
 //   and the 56 bar are xo-app's.
-// - A navigation bar with a pill active indicator: the library's views are
-//   chips (xo-app tabs, 36 high), not destinations; a bottom bar needs a
-//   skinnable `tabs` on the phone layout, with an icon above a label and an
-//   indicator piece (`tabs tab indicator`), or the navigation as a part.
 // - Tonal container roles from the app: `$scheme-surface-container-low`,
 //   `-container`, `-high`, `-highest` (and `-lowest`), and `$scheme-outline-
 //   variant`, so the tones are the scheme's own and not the primary laid over.
@@ -1101,12 +1097,12 @@ library {
   background: $bg;
   areas:
     "header  header       header"  ($header-h)
-    ".       views        ."       auto
     ".       search       ."       56
     ".       tree         ."       fill
     ".       tracks       ."       fill
     ".       empty        ."       fill
     ".       mini-player  ."       auto
+    ".       views        ."       auto
     ".       selectbar    ."       auto
     / ($side) fill ($side);
   landscape {
@@ -1123,7 +1119,6 @@ library {
   keyboard {
     areas:
       "header  header       header"  auto
-      ".       views        ."       auto
       ".       search       ."       56
       ".       tree         ."       fill
       ".       tracks       ."       fill
@@ -1363,16 +1358,29 @@ lyrics tray {
   }
 }
 
-// How the library is shown, as chips: the one shown the primary container with
-// its ink, the others the second container, see-through; the filter's and the
-// sort's, which aren't views, bare with a line round them. The chips' size and
-// how they wrap are xo-app's.
+// How the library is shown: a navigation bar at the foot, under the mini
+// player, in the container-high tone (the bar's ground reaches the screen's
+// foot), the icons 24 in a pill with the label under; the one shown on the
+// secondary container with its ink, the others in the variant ink. The
+// search's, the filter's and the sort's, which aren't views, are icons at the
+// bar's end. Turned, the views are chips again, in the first column's place:
+// the one shown the secondary container with its ink, the others outlined
+// with no fill, the filter's and the sort's, which aren't views, bare with a
+// line round them. The chips' size and how they wrap are xo-app's.
 views {
-  margin: 0 16;
-  padding: 4 0;
-  // The chips' outline is the accent where xo-app draws it: the outline.
+  nav: bar;
+  background: $tone-high;
+  bleed: bottom;
+  margin: 0;
+  padding: 0;
+  font: $label;
   $accent: $scheme-outline;
   landscape {
+    nav: chips;
+    background: none;
+    bleed: none;
+    margin: 0 16;
+    padding: 4 0;
     compact: (100 - 100 * $tall);
   }
   keyboard {
@@ -2190,6 +2198,15 @@ mini-player:picked {
     anchor: none;
     opacity: 100%;
     margin: $float $float (44 + $small.line) $float;
+  }
+}
+// The navigation bar goes out under the select bar the same way, upright.
+views:picked {
+  anchor: selectbar bottom;
+  opacity: 0%;
+  landscape {
+    anchor: none;
+    opacity: 100%;
   }
 }
 
