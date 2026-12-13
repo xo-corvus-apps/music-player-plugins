@@ -261,14 +261,13 @@ $shape-xl: 28;
 $pill-in: 12;
 
 // The visualizers' bars, paradise-phone's less its glow and its shadow: flat,
-// with the corners turning as one outline (xo, GlitchTip 167). The flow's
+// one flat colour to the top, with no tip fade (xo, build 1022), with the
+// corners turning as one outline (xo, GlitchTip 167). The flow's
 // numbers are stand-ins: a corner's radius is half a bar's width, so a bar
 // alone is round on top and a valley's two sides just meet; a difference in
 // height of half a bar's width or more turns the whole way, less turns by
 // that share, as round as the step allows.
 $bars-end: $bar;
-$bars-tip: 3;
-$bars-tip-strength: 50%;
 $bars-flow: 50%;
 $bars-flow-blend: 50%;
 $bars-light-opacity: 100%;
@@ -890,7 +889,6 @@ now-playing visualizer {
   visualizer: bars 64;
   order: sweep;
   taper: $bars-end round;
-  tip: $bars-tip $bars-tip-strength;
   gap: 0;
   color: $scheme-primary;
   flow: $bars-flow $bars-flow-blend;
@@ -1310,7 +1308,6 @@ mini-player visualizer {
   visualizer: bars 80;
   order: sweep;
   taper: $bars-end round;
-  tip: $bars-tip $bars-tip-strength;
   gap: 0;
   color: $scheme-primary;
   opacity: $mini-viz;
