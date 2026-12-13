@@ -122,9 +122,9 @@
 // the outlines are cut from the library's own vertices (androidx
 // graphics-shapes) by tools/cut-material-shapes.js. Which shape goes on which
 // key is xo's; the play key's is a stand-in, and no other key has one. Needs
-// code: a cover or a tile masked to a shape (M16, a word for a mask; the cover
-// is a round rectangle, 28, and is as far as `radius` goes); a shape that
-// morphs on a press and not steps (M17); a hit area that follows a shaped key
+// code: a tile masked to a shape (the cover and the mini player's wear the
+// 12 sided cookie by `mask`, a stand-in; a tile or a row's thumbnail doesn't);
+// a shape that morphs on a press and not steps (M17); a hit area that follows a shaped key
 // (a key's is its box). Not tried: the tray's top corners (nothing in the test
 // pages draws it).
 //
@@ -154,7 +154,7 @@
   cover-colors: scheme;
   // The app's own pages, its menus and sheets, in the Material family too.
   standard-look: material;
-  language: 3;
+  language: 4;
 }
 
 // Roboto Flex, four cuts made from the variable font by
@@ -562,6 +562,9 @@ now-playing {
     margin: $sp $pad;
     align: center top;
     radius: $shape-xl;
+    // Cut to a MaterialShapes cookie (12 sided), the corners as its
+    // fallback. A stand-in shape for xo to set.
+    mask: "icons/shape-cookie12.svg";
   }
 
   playing-on {
@@ -1209,6 +1212,7 @@ mini-player {
     width: ((window.width - 310) * 100);
     max-width: 48;
     radius: $shape-s;
+    mask: "icons/shape-cookie12.svg";
     background: $key;
     color: $on-key;
     align: left center;

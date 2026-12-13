@@ -15,8 +15,9 @@
 // here is drawn by hand. The shapes are normalized as the library does it, to
 // a unit square, and written at 100 by 100.
 //
-// The shapes made, by their MaterialShapes names: square (Square) and cookie9
-// (Cookie9Sided). Which key wears which is the skin's, not this tool's.
+// The shapes made, by their MaterialShapes names: square (Square), cookie9
+// (Cookie9Sided) and cookie12 (Cookie12Sided). Which key wears which is the
+// skin's, not this tool's.
 
 "use strict";
 
@@ -308,6 +309,9 @@ const shapes = {
   // MaterialShapes.Cookie9Sided: star(9, innerRadius .8, cornerRound50)
   // rotated by -90
   "cookie9": () => normalized(transformed(star(9, 1, 0.8, R(0.5)), rotateNeg90)),
+  // MaterialShapes.Cookie12Sided: star(12, innerRadius .8, cornerRound50)
+  // rotated by -90
+  "cookie12": () => normalized(transformed(star(12, 1, 0.8, R(0.5)), rotateNeg90)),
 };
 
 function main() {
