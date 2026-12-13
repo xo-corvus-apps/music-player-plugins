@@ -31,10 +31,11 @@
 //   tracks, album rows, peek albums, the list form of a tile); a leading
 //   avatar 40 round on an artist (md.comp.list). No rule between rows (M3
 //   uses none).
-// - Section headings, label large 14 in bold, not capitals.
+// - Section headings, label large 14 in medium, not capitals.
 // - The now playing slider: M3 expressive's, a track 16 high, round-ended, the
 //   primary and the secondary container, a handle 4 by 44 (md.comp.slider);
-//   the row 48.
+//   the row 48; a gap of 6 each side of the handle, and a still wave for the
+//   fill while music plays.
 // - The header: no line under the name, in headline small 24, in lower case
 //   (see Needs code).
 // - Buttons are 40 high, a pill, label large: Play all, Add folder and a peek's
@@ -107,8 +108,6 @@
 // - Tonal container roles from the app: `$scheme-surface-container-low`,
 //   `-container`, `-high`, `-highest` (and `-lowest`), and `$scheme-outline-
 //   variant`, so the tones are the scheme's own and not the primary laid over.
-// - A seek bar with the gap each side of the handle that expressive M3 has:
-//   `gap` on `seek fill`; a wavy active track: a `wave` on `seek fill`.
 // - A split key's state layers (a peek's Play and its chevron): each half's is
 //   a pill, so the ends at the seam are round where the ground is square. A
 //   corner radius per side (`radius: 50% 0 0 50%`, or `radius-left` and
@@ -705,9 +704,18 @@ now-playing {
     buffer {
       background: $scheme-secondary-container;
     }
+    // The gap each side of the handle that expressive M3 has: the fill stops 6
+    // short of it and the track starts 6 past it, each round-ended. While music
+    // plays the fill is a still wave, 8 thick swinging 4 either side so it
+    // stays inside the track's 16, one swing every 40. Stand-ins.
     fill {
       background: $scheme-primary;
       radius: 8;
+      gap: 6;
+    }
+    fill:playing {
+      height: 8;
+      wave: 4 40;
     }
     knob {
       size: 4 44;
