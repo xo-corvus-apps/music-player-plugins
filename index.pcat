@@ -1,13 +1,13 @@
 paradise_index 2
-sequence 20
-commit 42d402f0a73f43f1a9f91309f3ceae7f2d4fc6ec
+sequence 21
+commit a83af522a4d8d703b660ffab2823cb3d7e1dc11d
 
 entry album-icons {
     kind addon
     name "Album icons"
-    version 9
+    version 10
     author "xo"
-    paradise 1.0.0
+    paradise 0.0.1
     skin_language 1
     file album-icons.pxt 2806 f949dfa303cfd578c36bab6f48b420f454821320dcb6cc63c157b2f06ba642fc7a2e3789672f5f3808aba8fc9e81b6f6ef18b685b76838c9071f61f254861d5a
     file ind_deezer.svg 414 10c79265cf399ac06ee76c9f5213f8339a83029ec069795dfc467e66f096e31abd316897e7f6cc30e7828efd94b26152aab41958e033eecfcee71b00f3bcf9c6
@@ -23,9 +23,9 @@ entry album-icons {
 entry material-phone {
     kind skin
     name "Material phone"
-    version 11
+    version 12
     author "xo"
-    paradise 1.0.0
+    paradise 0.0.1
     skin_language 4
     file banner.png 106532 433a2a9edfb4dae4e58be071ca0fa0a1c62bc9d0784f2c1029f104abdb6e4d91d45dd90fa94f1b18b0b689251b3046912f242b14e28cba1e9112bbf97d05e4ff
     file fonts/OFL.txt 4488 c40a97c9e4bdec68dc821ad187dd87aafd89c60177ea11dcfa41a784d6202f1b1b3dd5b3f4cbbfde77feb109568d6ed444e882c23176c95222a6c472ce4f67b8
@@ -49,15 +49,15 @@ entry material-phone {
     file icons/skip-back.svg 300 d277c8bb9018e15058544f67a378ce7040aadfd810aeb6197fb6ec170ec7e99595a21703f373506c6362d5f425fa550457c1655479ac3add58567f3d18136e74
     file icons/skip-forward.svg 298 c15926add684b01403078bbc527c0aa09fe2f463de6de1f8e5aaee7ef1a9daf59ba90232c4e40f50cb86c41fa07cee2a47751870b4e6fa2258180353077803f4
     file icons/x.svg 225 fab14f766a12b01b3e5da53247d375bd2377110e6639282f5cc365c2cc1bfd9ec66277db6eb9ee4c85f0e99325156668fffdc7b25728fe5dd2bd3a28c7081427
-    file skin.pss 65369 daddf48d2e4187723eaefb503d9ca4a4c2243612a64b0ec4e725597b16c0c0e10b1d656a323b1ecaee97c9837806951cfa768ee788ca92943d6aa64081e94ae4
+    file skin.pss 65324 932babd92b19d7a692ebb2fef9b42278486372b9ccf7ef92fe377cbfbbef094fc13ecd64fa5e796b0f711a6b7a8daffd26439782c6c57bc09acb3659818787bc
 }
 
 entry playing-from {
     kind addon
     name "Playing from"
-    version 1
+    version 2
     author "xo"
-    paradise 1.0.0
+    paradise 0.0.1
     skin_language 1
     file playing-from.pxt 345 bf5df78e713e71e9b5cafad8f6cc8d46ea41ec7fc5fb5efb3655506b0349f3ac12281bfc99f66c233bc80e6a09e0c5ecad75c3fb1b829ea83db063245dae4b9a
 }
