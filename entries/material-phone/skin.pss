@@ -1061,8 +1061,8 @@ library tracks row:current length, library tracks row:current more {
 }
 
 toast {
-  anchor: mini-player top center;
-  margin: (-38 - $body.line) 0 0 0;
+  anchor: mini-player bottom center;
+  margin: 0 0 (58 + $body.line) 0;
 }
 queue toast {
   landscape {
