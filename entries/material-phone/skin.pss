@@ -59,7 +59,7 @@
 // Type (md.sys.typescale), sizes in dp; Roboto Flex regular, bold for M3's
 // medium weight (500), black for the headlines (the cuts the skin has)
 // - $body body large 16, $small body medium 14, $tiny label medium 12,
-//   $label label large 14 (bold), $title-m title medium 16 (bold, not yet
+//   $label label large 14 (medium), $title-m title medium 16 (medium, not yet
 //   used), $title headline medium 28 (the song), $head headline small 24 (the
 //   page's name, lyrics, the ring and bubble). Display (45 to 57) is not used:
 //   nothing on a phone page is that large.
@@ -112,7 +112,6 @@
 // - Tonal container roles from the app: `$scheme-surface-container-low`,
 //   `-container`, `-high`, `-highest` (and `-lowest`), and `$scheme-outline-
 //   variant`, so the tones are the scheme's own and not the primary laid over.
-// - M3's medium weight (500): a fourth Roboto Flex cut (fonts, the cut script).
 // - A seek bar with the gap each side of the handle that expressive M3 has:
 //   `gap` on `seek fill`; a wavy active track: a `wave` on `seek fill`.
 // - A split key's state layers (a peek's Play and its chevron): each half's is
@@ -164,32 +163,35 @@
   language: 1;
 }
 
-// Roboto Flex, three cuts made from the variable font by
-// paradise-plugins/tools/cut-roboto-flex.py: regular for the small words, bold
-// for increased bold text, black for the big ones. A stand-in for the weights.
+// Roboto Flex, four cuts made from the variable font by
+// paradise-plugins/tools/cut-roboto-flex.py: regular for the small words,
+// medium (500) for titles and labels, bold for increased bold text, black for
+// the big ones. A stand-in for the weights.
 @font roboto-flex "fonts/roboto-flex-regular.ttf";
+@font roboto-flex-medium "fonts/roboto-flex-medium.ttf";
 @font roboto-flex-bold "fonts/roboto-flex-bold.ttf";
 @font roboto-flex-black "fonts/roboto-flex-black.ttf";
 
 // Material 3's type scale on the five roles the app has. M3 has fifteen (a
 // display, headline, title, body and label in large, medium and small); the
 // five take the one that does the same job here, and every size is the
-// scale's. Roboto Flex has three cuts in this skin, so M3's medium weight
-// (500, for titles and labels) is the bold cut, and its headlines the black.
+// scale's. Roboto Flex has four cuts in this skin: regular, M3's medium (500,
+// for titles and labels), bold for increased bold text, and black for the
+// headlines.
 // - $body: body large, 16 (a list's headline, the words of a key).
 // - $small: body medium, 14 (supporting text, times, chip words).
 // - $tiny: label medium, 12 (a heading's words, the source line).
 // - $title: headline medium, 28 (the song).
 // - $head: headline small, 24 (the page's name, a lyric, a ring's count).
-// - $label: label large, 14 in the bold cut (chips, text keys).
-// - $title-m: title medium, 16 in the bold cut (a heading above a list).
+// - $label: label large, 14 in the medium cut (chips, text keys).
+// - $title-m: title medium, 16 in the medium cut (a heading above a list).
 $body: roboto-flex 16;
 $small: roboto-flex 14;
 $tiny: roboto-flex 12;
 $title: roboto-flex-black 28;
 $head: roboto-flex-black 24;
-$label: roboto-flex-bold 14;
-$title-m: roboto-flex-bold 16;
+$label: roboto-flex-medium 14;
+$title-m: roboto-flex-medium 16;
 
 // The scheme's roles as this skin says them where the app has none: with no
 // cover, and under increased contrast. While there is a cover they are the
@@ -2220,4 +2222,6 @@ mini-player:picked {
   $body: roboto-flex-bold 16;
   $small: roboto-flex-bold 14;
   $tiny: roboto-flex-bold 12;
+  $label: roboto-flex-bold 14;
+  $title-m: roboto-flex-bold 16;
 }
