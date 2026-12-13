@@ -53,8 +53,11 @@
 //   (md.comp.search-bar).
 // - What's playing in a list: the secondary container, a pill 12 in from the
 //   sides.
-// - The select bar: a bottom app bar, 80, container-high, plain icons, Play a
-//   primary-container disc; turned, an island in the secondary container.
+// - The select bar: a bottom app bar, 80, container-high and opaque (the
+//   surface with the tone over it, the navigation bar's colour, 100%), plain
+//   icons, Play a primary-container disc; it stands over the navigation bar,
+//   which stays, under the mini player; turned, an island in the secondary
+//   container.
 // - The mini player: a filled container, container-high, medium corner, no edge.
 // - The jobs ring: the primary container; its tray has no top line.
 // Type (md.sys.typescale), sizes in dp; Roboto Flex regular, bold for M3's
@@ -1138,8 +1141,8 @@ library {
     ".       tracks       ."       fill
     ".       empty        ."       fill
     ".       mini-player  ."       auto
-    ".       views        ."       auto
     ".       selectbar    ."       auto
+    ".       views        ."       auto
     / ($side) fill ($side);
   landscape {
     $header-h: $header-turned;
@@ -2109,14 +2112,18 @@ peek item.entry:waiting select, peek item.entry:downloading select {
 }
 
 // Select mode's bar over the library's foot, a bottom app bar: 80 high, the
-// container-high tone, no rule. Its keys are icons alone with the state layer
-// round them, Play a disc of the primary container. Turned, an island of its
-// own at the right, in the secondary container and with no shadow.
+// container-high tone, no rule. It stands on the navigation bar, which stays
+// while the mode is on so the picks can go on from one view to another, under
+// the mini player. Its ground is the page's surface with the tone over it, so
+// the rows that run on under it don't show through (the tone alone is the
+// primary at 11%). Its keys are icons alone with the state layer round them,
+// Play a disc of the primary container. Turned, an island of its own at the
+// right, in the secondary container and with no shadow.
 selectbar {
   height: 80;
-  background: $tone-high;
+  background: $bg;
   border-top: none;
-  bleed: bottom;
+  bleed: none;
   gap: (min(4, max(0, window.width - 240) / 13));
   padding: 0 (min($pad - 2, max(0, window.width - 240) / 3)) 0 0;
   areas: "count select-all play add-to more clear"
@@ -2227,22 +2234,21 @@ selectbar {
   }
 }
 
-mini-player:picked {
-  anchor: selectbar bottom;
-  opacity: 0%;
+// The tone over the bar's surface, upright. The island turned is opaque as it
+// is.
+selectbar::before {
+  background: $tone-high;
   landscape {
-    anchor: none;
-    opacity: 100%;
-    margin: $float $float (44 + $small.line) $float;
+    background: none;
   }
 }
-// The navigation bar goes out under the select bar the same way, upright.
-views:picked {
-  anchor: selectbar bottom;
-  opacity: 0%;
+
+// The mini player and the navigation bar stay while the mode is on, so the
+// picks go on across the views; the mini player keeps its place over the bar.
+// Turned, its panel leaves room under it for the island's count.
+mini-player:picked {
   landscape {
-    anchor: none;
-    opacity: 100%;
+    margin: $float $float (44 + $small.line) $float;
   }
 }
 
