@@ -50,8 +50,8 @@
 //   36 high is the app's (M3's is 32).
 // - The search bar: 56 high, a pill, container-high, the magnifier 24
 //   (md.comp.search-bar).
-// - What's playing in a list: the secondary container, full width, no pill
-//   (see Needs code).
+// - What's playing in a list: the secondary container, a pill 12 in from the
+//   sides.
 // - The select bar: a bottom app bar, 80, container-high, plain icons, Play a
 //   primary-container disc; turned, an island in the secondary container.
 // - The mini player: a filled container, container-high, medium corner, no edge.
@@ -104,9 +104,6 @@
 //   chips (xo-app tabs, 36 high), not destinations; a bottom bar needs a
 //   skinnable `tabs` on the phone layout, with an icon above a label and an
 //   indicator piece (`tabs tab indicator`), or the navigation as a part.
-// - A selected list item as a pill inset from the sides: a row's ground is
-//   edge to edge; it would need `margin` on a row to count, or a size on a
-//   row's ::before that can follow the row's width.
 // - Tonal container roles from the app: `$scheme-surface-container-low`,
 //   `-container`, `-high`, `-highest` (and `-lowest`), and `$scheme-outline-
 //   variant`, so the tones are the scheme's own and not the primary laid over.
@@ -257,6 +254,8 @@ $shape-s: 8;
 $shape-m: 12;
 $shape-l: 16;
 $shape-xl: 28;
+// How far in from a list's sides a selected row's pill stands.
+$pill-in: 12;
 
 // The visualizers' bars, paradise-phone's less its glow and its shadow: flat,
 // with the corners turning as one outline (xo, GlitchTip 167). The flow's
@@ -995,13 +994,20 @@ queue list row:unplayable {
   color: $dim;
 }
 // The track playing in the queue: a container, the secondary container with
-// its ink, the full width of the list. (Material 3's selected item is a pill
-// 12 in from the sides; a row's ground goes edge to edge and a layer's width
-// can't be set from the row's, so this is square. Needs code, in the list.)
-// The app's line at the row's left is gone.
+// its ink, a pill 12 in from the list's sides (Material 3's selected item). Its
+// ends are extra large (28) and not full (36, a half circle), which would cut
+// across the cover's corners at its left; a stand-in. The margin insets the row's ground and everything in it, so
+// the padding and the length's margin give back the 12 and its words stay
+// where the other rows' are. The app's line at the row's left is gone.
 queue list row:current, library tracks row:current {
+  margin: 0 $pill-in;
+  padding: 0 0 0 ($pad - $pill-in);
+  radius: $shape-xl;
   background: $scheme-secondary-container;
   color: $scheme-on-secondary-container;
+}
+queue list row:current length, library tracks row:current length {
+  margin: 0 ($pad - $pill-in) 0 0;
 }
 queue list row:current::before, library tracks row:current::before {
   background: none;
