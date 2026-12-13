@@ -1,6 +1,6 @@
 paradise_index 2
-sequence 17
-commit 057a34566f7906f7f2f6b37d4bfbcbdb34076d49
+sequence 18
+commit 53d29ea48811c5c10c096a3df558c33cc3540575
 
 entry album-icons {
     kind addon
@@ -23,13 +23,14 @@ entry album-icons {
 entry material-phone {
     kind skin
     name "Material phone"
-    version 5
+    version 7
     author "xo"
     paradise 1.0.0
-    skin_language 2
+    skin_language 3
     file fonts/OFL.txt 4488 c40a97c9e4bdec68dc821ad187dd87aafd89c60177ea11dcfa41a784d6202f1b1b3dd5b3f4cbbfde77feb109568d6ed444e882c23176c95222a6c472ce4f67b8
     file fonts/roboto-flex-black.ttf 97864 6df4db35d09352a84945867ec3c80f65793a606461ec252df971b46a7f86cf04c6b3ffbb3192da08714cbf0be220b2423a986c499b36cdc61810ab1cccba3412
     file fonts/roboto-flex-bold.ttf 97376 8837b21621cd1c2391940d9664a64dd82dd0ac6f8ba2b4daa33b4819848673a00bc6c8cffb5405da84a458238704ab022fdf769c12ddbf6588de15ac2581895f
+    file fonts/roboto-flex-medium.ttf 96644 52c06dc51958cd56319aa1267b60bb1cd4488ecfa47b1da5b18e12578b131581cfb801ab2607de99932afb7791cf4ce179669f3a1d3fdd2d111e7613ffc6d78c
     file fonts/roboto-flex-regular.ttf 96344 d28688387b93262f97390cd305b9b852c3ff409b6c16ef5a97de01c322f61d4bd4b6334139cb2880f89dc64c87c94e7d15f92043a0b6a421b5852fc7bf62fb17
     file icons/LICENSE-lucide.txt 3208 830b4d154c9ab59abf639d06505dec7aaa31dd54fcb9e2bfdfdf3a495b0c86c6769abfea5dbd6735f4dbb1b955c87e441e89345580ecacbff862e59f37688625
     file icons/check.svg 219 5b21babdece9c09bd76a8fc5d3e8787716a13694559591cc035493fd3fcc534aa43ef03cedde18de0d625ecce243c21278c65dcc18836ab1383967a33f25017d
@@ -44,7 +45,7 @@ entry material-phone {
     file icons/skip-back.svg 300 d277c8bb9018e15058544f67a378ce7040aadfd810aeb6197fb6ec170ec7e99595a21703f373506c6362d5f425fa550457c1655479ac3add58567f3d18136e74
     file icons/skip-forward.svg 298 c15926add684b01403078bbc527c0aa09fe2f463de6de1f8e5aaee7ef1a9daf59ba90232c4e40f50cb86c41fa07cee2a47751870b4e6fa2258180353077803f4
     file icons/x.svg 225 fab14f766a12b01b3e5da53247d375bd2377110e6639282f5cc365c2cc1bfd9ec66277db6eb9ee4c85f0e99325156668fffdc7b25728fe5dd2bd3a28c7081427
-    file skin.pss 62573 ae64136c77781533afe81d2a3761d3b985916e322e065e4a31ab8d9af87f59ab2768b6c3aa1bf0492998e2689bbac31a7c9565d5e3e1973ff96306156c9f17eb
+    file skin.pss 63606 09045e8c164530f8fc2a4f104baf5eccec5065892358cc6cac682665cc99a8ad0c2fcc852aab648ed4b7e76401897e7409fdbda37922c6fa04375260071411b3
 }
 
 entry playing-from {
