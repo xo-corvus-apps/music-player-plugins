@@ -34,8 +34,8 @@
 // - Section headings, label large 14 in medium, not capitals.
 // - The now playing slider: M3 expressive's, a track 16 high, round-ended, the
 //   primary and the secondary container, a handle 4 by 44 (md.comp.slider);
-//   the row 48; a gap of 6 each side of the handle, and a still wave for the
-//   fill while music plays.
+//   the row 48; a gap of 6 each side of the handle, and a wave for the fill
+//   while music plays (it moves and eases by the user's performance level).
 // - The header: no line under the name, in headline small 24, in lower case
 //   (see Needs code).
 // - Buttons are 40 high, a pill, label large: Play all, Add folder and a peek's
@@ -712,8 +712,12 @@ now-playing {
     }
     // The gap each side of the handle that expressive M3 has: the fill stops 6
     // short of it and the track starts 6 past it, each round-ended. While music
-    // plays the fill is a still wave, 8 thick swinging 4 either side so it
-    // stays inside the track's 16, one swing every 40. Stand-ins.
+    // plays the fill is a wave, 8 thick swinging 4 either side so it stays
+    // inside the track's 16, one swing every 40. At the pretty performance
+    // level, and without less motion asked for, it goes along the bar at 30 a
+    // second; at pretty and balanced it eases from the flat bar to the wave
+    // in 250 ms at play and back at pause. Otherwise it is still, and changes
+    // at once. Stand-ins.
     fill {
       background: $scheme-primary;
       radius: 8;
@@ -722,6 +726,8 @@ now-playing {
     fill:playing {
       height: 8;
       wave: 4 40;
+      wave-speed: 30;
+      wave-ease: 250;
     }
     knob {
       size: 4 44;
