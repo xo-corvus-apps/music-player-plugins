@@ -42,6 +42,18 @@ An add-on goes on every skin, drawing only into the places a skin keeps for it, 
 
 A skin or an add-on can have a `banner.png` at the top of its entry (`entries/<id>/banner.png`, a stand-in name). paradise draws it across the top of the entry's page on the plugins page, where its icon is drawn on a colour otherwise, cropped to fit and never stretched. It's a file like any other: listed and hashed in the index, and nothing in it is read but the picture. A variant has no place for one.
 
+A skin or an add-on can have a longer page about it, shown on its page in paradise under its folds (stand-in names and limits). It is `about.txt` at the top of the entry, 8192 bytes at most, UTF-8, plain text with these lines:
+
+```
+# A heading
+Lines of words that follow each other are one paragraph. A blank line ends it.
+- A bullet
+image: shot.png A caption, which can be left off
+link: https://example.org/page What the link says
+```
+
+The pictures are PNGs in the entry's `about/` folder (`entries/<id>/about/shot.png`), named in lower case letters, digits, `.`, `-` and `_`, 512 KiB and 2048 pixels on a side at most, at most 6 in a file; paradise shows each across the page with its caption under it. A link is `https` and shows its words as a button that opens the browser, at most 8. A line that is an image or a link and isn't whole is left out, and a file that is too long, isn't UTF-8 or has a control character in it is not shown at all. It's data like the rest: every file is listed and hashed in the index and nothing in them runs. A variant has no place for one, and paradise reads it only once the entry is downloaded.
+
 An add-on can draw nothing: `playing-from` is a `.pxt` with only its `@addon` block, the switch for a line paradise has built in. paradise shows the line only while the add-on is downloaded and on, so nothing in it runs and it reaches nowhere.
 
 ## index.pcat

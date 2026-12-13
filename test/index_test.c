@@ -296,6 +296,31 @@ XA_TEST(a_banner_at_a_skins_or_addons_top_is_indexed)
     xa_arena_destroy(f.arena);
 }
 
+// An about.txt at an entry's top and the pictures in its about folder are
+// files like any other: indexed, hashed, with their folder in the path.
+XA_TEST(an_about_and_its_pictures_are_indexed)
+{
+    fx f;
+    index_result r;
+
+    make_fx(xa__t, &f);
+    put(xa__t, &f, "entries/pf/entry.pcat",
+        "paradise_entry 2\nkind addon\nname \"Pf\"\nversion 1\n"
+        "author xo\nparadise 1.0.0\nskin_language 1\n");
+    put(xa__t, &f, "entries/pf/pf.pxt", "@addon { name: \"Pf\"; }\n");
+    put(xa__t, &f, "entries/pf/about.txt", "# Pf\nWords.\nimage: a.png\n");
+    put(xa__t, &f, "entries/pf/about/a.png", "");
+    skin(xa__t, &f, "night-shift");
+    put(xa__t, &f, "entries/night-shift/about.txt", "# Night\n");
+    build(xa__t, &f, &r, 0);
+    XA_CHECK_EQ_INT(r.problem_count, 0);
+    XA_REQUIRE(r.text != NULL);
+    XA_CHECK(strstr(r.text, "    file about.txt 25 ") != NULL);
+    XA_CHECK(strstr(r.text, "    file about/a.png 0 ") != NULL);
+    XA_CHECK(strstr(r.text, "    file about.txt 8 ") != NULL);
+    xa_arena_destroy(f.arena);
+}
+
 XA_TEST(the_same_repo_gives_the_same_index)
 {
     fx f;
@@ -1164,6 +1189,7 @@ XA_SUITE(index) = {
     XA_SUITE_TEST(the_listing_names_each_entry_by_id),
     XA_SUITE_TEST(an_addon_with_only_its_pxt_is_indexed),
     XA_SUITE_TEST(a_banner_at_a_skins_or_addons_top_is_indexed),
+    XA_SUITE_TEST(an_about_and_its_pictures_are_indexed),
     XA_SUITE_TEST(the_same_repo_gives_the_same_index),
     XA_SUITE_TEST(the_sequence_is_one_above_the_previous_index),
     XA_SUITE_TEST(a_given_sequence_wins_over_the_previous_index),
