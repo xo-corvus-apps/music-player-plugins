@@ -207,6 +207,10 @@ $soft: $scheme-on-surface-variant;
 $dim: $scheme-on-surface-variant;
 $rule: $scheme-outline 40%;
 $track: $scheme-outline 40%;
+// The mini player's elapsed bar: M3's linear progress indicator, its track the
+// secondary container (md.comp.progress-indicator.linear.track.color) and its
+// fill the primary. A stand-in.
+$elapsed-track: $scheme-secondary-container;
 $select: $scheme-secondary-container;
 $key: $scheme-secondary-container;
 $on-key: $scheme-on-secondary-container;
@@ -1214,7 +1218,7 @@ mini-player {
     anchor: mini-player bottom;
     margin: 0 $shape-m;
     radius: 2;
-    background: $track;
+    background: $elapsed-track;
     color: $scheme-primary;
   }
   landscape {
@@ -2229,6 +2233,7 @@ views:picked {
   $scheme-outline: #565963;
   $rule: $scheme-outline;
   $track: $scheme-outline;
+  $elapsed-track: $scheme-outline;
   $hidden: #1f2a66;
   $hidden-dim: #3c446e;
   tree row:hidden, tree icon:hidden, library tracks row:hidden,
