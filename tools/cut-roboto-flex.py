@@ -15,7 +15,8 @@
 # gives the same bytes: the head table's dates are fixed.
 #
 # The weights are stand-ins, for xo to set: regular 400 for the small words,
-# bold 700 for increased bold text, black 900 for the big ones. Every glyph
+# medium 500 for Material's titles and labels, bold 700 for increased bold
+# text, black 900 for the big ones. Every glyph
 # the font has is kept; --latin1 keeps Latin-1 and general punctuation only,
 # a third of the size, and whatever it drops is drawn from xo-app's fallback
 # font.
@@ -30,6 +31,7 @@ from fontTools.varLib import instancer
 # File, weight, the name's weight word and whether it is the bold style.
 CUTS = [
     ("roboto-flex-regular.ttf", 400, "Regular", False),
+    ("roboto-flex-medium.ttf", 500, "Medium", False),
     ("roboto-flex-bold.ttf", 700, "Bold", True),
     ("roboto-flex-black.ttf", 900, "Black", False),
 ]

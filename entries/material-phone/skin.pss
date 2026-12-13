@@ -31,10 +31,11 @@
 //   tracks, album rows, peek albums, the list form of a tile); a leading
 //   avatar 40 round on an artist (md.comp.list). No rule between rows (M3
 //   uses none).
-// - Section headings, label large 14 in bold, not capitals.
+// - Section headings, label large 14 in medium, not capitals.
 // - The now playing slider: M3 expressive's, a track 16 high, round-ended, the
 //   primary and the secondary container, a handle 4 by 44 (md.comp.slider);
-//   the row 48.
+//   the row 48; a gap of 6 each side of the handle, and a still wave for the
+//   fill while music plays.
 // - The header: no line under the name, in headline small 24, in lower case
 //   (see Needs code).
 // - Buttons are 40 high, a pill, label large: Play all, Add folder and a peek's
@@ -50,8 +51,8 @@
 //   36 high is the app's (M3's is 32).
 // - The search bar: 56 high, a pill, container-high, the magnifier 24
 //   (md.comp.search-bar).
-// - What's playing in a list: the secondary container, full width, no pill
-//   (see Needs code).
+// - What's playing in a list: the secondary container, a pill 12 in from the
+//   sides.
 // - The select bar: a bottom app bar, 80, container-high, plain icons, Play a
 //   primary-container disc; turned, an island in the secondary container.
 // - The mini player: a filled container, container-high, medium corner, no edge.
@@ -59,7 +60,7 @@
 // Type (md.sys.typescale), sizes in dp; Roboto Flex regular, bold for M3's
 // medium weight (500), black for the headlines (the cuts the skin has)
 // - $body body large 16, $small body medium 14, $tiny label medium 12,
-//   $label label large 14 (bold), $title-m title medium 16 (bold, not yet
+//   $label label large 14 (medium), $title-m title medium 16 (medium, not yet
 //   used), $title headline medium 28 (the song), $head headline small 24 (the
 //   page's name, lyrics, the ring and bubble). Display (45 to 57) is not used:
 //   nothing on a phone page is that large.
@@ -100,21 +101,9 @@
 //   line-less bar: `align` and a `text-transform: none` on `header label`
 //   (the skin can only say capitals or lower case, centred); the arrows' icons
 //   and the 56 bar are xo-app's.
-// - A navigation bar with a pill active indicator: the library's views are
-//   chips (xo-app tabs, 36 high), not destinations; a bottom bar needs a
-//   skinnable `tabs` on the phone layout, with an icon above a label and an
-//   indicator piece (`tabs tab indicator`), or the navigation as a part.
-// - A selected list item as a pill inset from the sides: a row's ground is
-//   edge to edge; it would need `margin` on a row to count, or a size on a
-//   row's ::before that can follow the row's width.
-// - A bottom sheet's drag handle: a page-level ::after doesn't draw; a
-//   `handle` piece on `queue`.
 // - Tonal container roles from the app: `$scheme-surface-container-low`,
 //   `-container`, `-high`, `-highest` (and `-lowest`), and `$scheme-outline-
 //   variant`, so the tones are the scheme's own and not the primary laid over.
-// - M3's medium weight (500): a fourth Roboto Flex cut (fonts, the cut script).
-// - A seek bar with the gap each side of the handle that expressive M3 has:
-//   `gap` on `seek fill`; a wavy active track: a `wave` on `seek fill`.
 // - A split key's state layers (a peek's Play and its chevron): each half's is
 //   a pill, so the ends at the seam are round where the ground is square. A
 //   corner radius per side (`radius: 50% 0 0 50%`, or `radius-left` and
@@ -161,35 +150,38 @@
   cover-colors: scheme;
   // The app's own pages, its menus and sheets, in the Material family too.
   standard-look: material;
-  language: 2;
+  language: 3;
 }
 
-// Roboto Flex, three cuts made from the variable font by
-// paradise-plugins/tools/cut-roboto-flex.py: regular for the small words, bold
-// for increased bold text, black for the big ones. A stand-in for the weights.
+// Roboto Flex, four cuts made from the variable font by
+// paradise-plugins/tools/cut-roboto-flex.py: regular for the small words,
+// medium (500) for titles and labels, bold for increased bold text, black for
+// the big ones. A stand-in for the weights.
 @font roboto-flex "fonts/roboto-flex-regular.ttf";
+@font roboto-flex-medium "fonts/roboto-flex-medium.ttf";
 @font roboto-flex-bold "fonts/roboto-flex-bold.ttf";
 @font roboto-flex-black "fonts/roboto-flex-black.ttf";
 
 // Material 3's type scale on the five roles the app has. M3 has fifteen (a
 // display, headline, title, body and label in large, medium and small); the
 // five take the one that does the same job here, and every size is the
-// scale's. Roboto Flex has three cuts in this skin, so M3's medium weight
-// (500, for titles and labels) is the bold cut, and its headlines the black.
+// scale's. Roboto Flex has four cuts in this skin: regular, M3's medium (500,
+// for titles and labels), bold for increased bold text, and black for the
+// headlines.
 // - $body: body large, 16 (a list's headline, the words of a key).
 // - $small: body medium, 14 (supporting text, times, chip words).
 // - $tiny: label medium, 12 (a heading's words, the source line).
 // - $title: headline medium, 28 (the song).
 // - $head: headline small, 24 (the page's name, a lyric, a ring's count).
-// - $label: label large, 14 in the bold cut (chips, text keys).
-// - $title-m: title medium, 16 in the bold cut (a heading above a list).
+// - $label: label large, 14 in the medium cut (chips, text keys).
+// - $title-m: title medium, 16 in the medium cut (a heading above a list).
 $body: roboto-flex 16;
 $small: roboto-flex 14;
 $tiny: roboto-flex 12;
 $title: roboto-flex-black 28;
 $head: roboto-flex-black 24;
-$label: roboto-flex-bold 14;
-$title-m: roboto-flex-bold 16;
+$label: roboto-flex-medium 14;
+$title-m: roboto-flex-medium 16;
 
 // The scheme's roles as this skin says them where the app has none: with no
 // cover, and under increased contrast. While there is a cover they are the
@@ -257,6 +249,8 @@ $shape-s: 8;
 $shape-m: 12;
 $shape-l: 16;
 $shape-xl: 28;
+// How far in from a list's sides a selected row's pill stands.
+$pill-in: 12;
 
 // The visualizers' bars, paradise-phone's less its glow and its shadow: flat,
 // with the corners turning as one outline (xo, GlitchTip 167). The flow's
@@ -706,9 +700,18 @@ now-playing {
     buffer {
       background: $scheme-secondary-container;
     }
+    // The gap each side of the handle that expressive M3 has: the fill stops 6
+    // short of it and the track starts 6 past it, each round-ended. While music
+    // plays the fill is a still wave, 8 thick swinging 4 either side so it
+    // stays inside the track's 16, one swing every 40. Stand-ins.
     fill {
       background: $scheme-primary;
       radius: 8;
+      gap: 6;
+    }
+    fill:playing {
+      height: 8;
+      wave: 4 40;
     }
     knob {
       size: 4 44;
@@ -873,8 +876,9 @@ now-playing visualizer {
 
 // The queue, a bottom sheet over now playing: the surface with the lowest
 // tone laid over it (surface-container-low), no haze and no dimming of its
-// own, its top corners extra large (28). (Its drag handle, 32 by 4, a page's
-// ::after anchored to its top, doesn't draw: the layer is left out.)
+// own, its top corners extra large (28), and its drag handle (md.comp.sheet.
+// bottom.docked.drag-handle: on-surface-variant at 40%), 36 by 4, 6 from the
+// top. All stand-ins.
 queue {
   background: $bg;
   radius-top: $shape-xl;
@@ -929,6 +933,14 @@ queue {
     color: $dim;
     padding: 10 $pad 14 $pad;
     margin: 0;
+  }
+  handle {
+    anchor: top center;
+    margin: 6 0 0 0;
+    width: 36;
+    height: 4;
+    radius: 2;
+    background: $scheme-on-surface-variant 40%;
   }
 }
 // The sheet's tone, under everything else on it. A page's layers are not drawn
@@ -986,13 +998,20 @@ queue list row:unplayable {
   color: $dim;
 }
 // The track playing in the queue: a container, the secondary container with
-// its ink, the full width of the list. (Material 3's selected item is a pill
-// 12 in from the sides; a row's ground goes edge to edge and a layer's width
-// can't be set from the row's, so this is square. Needs code, in the list.)
-// The app's line at the row's left is gone.
+// its ink, a pill 12 in from the list's sides (Material 3's selected item). Its
+// ends are extra large (28) and not full (36, a half circle), which would cut
+// across the cover's corners at its left; a stand-in. The margin insets the row's ground and everything in it, so
+// the padding and the length's margin give back the 12 and its words stay
+// where the other rows' are. The app's line at the row's left is gone.
 queue list row:current, library tracks row:current {
+  margin: 0 $pill-in;
+  padding: 0 0 0 ($pad - $pill-in);
+  radius: $shape-xl;
   background: $scheme-secondary-container;
   color: $scheme-on-secondary-container;
+}
+queue list row:current length, library tracks row:current length {
+  margin: 0 ($pad - $pill-in) 0 0;
 }
 queue list row:current::before, library tracks row:current::before {
   background: none;
@@ -1078,12 +1097,12 @@ library {
   background: $bg;
   areas:
     "header  header       header"  ($header-h)
-    ".       views        ."       auto
     ".       search       ."       56
     ".       tree         ."       fill
     ".       tracks       ."       fill
     ".       empty        ."       fill
     ".       mini-player  ."       auto
+    ".       views        ."       auto
     ".       selectbar    ."       auto
     / ($side) fill ($side);
   landscape {
@@ -1100,7 +1119,6 @@ library {
   keyboard {
     areas:
       "header  header       header"  auto
-      ".       views        ."       auto
       ".       search       ."       56
       ".       tree         ."       fill
       ".       tracks       ."       fill
@@ -1340,16 +1358,29 @@ lyrics tray {
   }
 }
 
-// How the library is shown, as chips: the one shown the primary container with
-// its ink, the others the second container, see-through; the filter's and the
-// sort's, which aren't views, bare with a line round them. The chips' size and
-// how they wrap are xo-app's.
+// How the library is shown: a navigation bar at the foot, under the mini
+// player, in the container-high tone (the bar's ground reaches the screen's
+// foot), the icons 24 in a pill with the label under; the one shown on the
+// secondary container with its ink, the others in the variant ink. The
+// search's, the filter's and the sort's, which aren't views, are icons at the
+// bar's end. Turned, the views are chips again, in the first column's place:
+// the one shown the secondary container with its ink, the others outlined
+// with no fill, the filter's and the sort's, which aren't views, bare with a
+// line round them. The chips' size and how they wrap are xo-app's.
 views {
-  margin: 0 16;
-  padding: 4 0;
-  // The chips' outline is the accent where xo-app draws it: the outline.
+  nav: bar;
+  background: $tone-high;
+  bleed: bottom;
+  margin: 0;
+  padding: 0;
+  font: $label;
   $accent: $scheme-outline;
   landscape {
+    nav: chips;
+    background: none;
+    bleed: none;
+    margin: 0 16;
+    padding: 4 0;
     compact: (100 - 100 * $tall);
   }
   keyboard {
@@ -2169,6 +2200,15 @@ mini-player:picked {
     margin: $float $float (44 + $small.line) $float;
   }
 }
+// The navigation bar goes out under the select bar the same way, upright.
+views:picked {
+  anchor: selectbar bottom;
+  opacity: 0%;
+  landscape {
+    anchor: none;
+    opacity: 100%;
+  }
+}
 
 // ---------------------------------------------------------------- contrast
 
@@ -2220,4 +2260,6 @@ mini-player:picked {
   $body: roboto-flex-bold 16;
   $small: roboto-flex-bold 14;
   $tiny: roboto-flex-bold 12;
+  $label: roboto-flex-bold 14;
+  $title-m: roboto-flex-bold 16;
 }
