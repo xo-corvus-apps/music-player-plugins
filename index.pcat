@@ -1,6 +1,6 @@
 paradise_index 2
-sequence 15
-commit 4b7ecf0979f89ae509d51f55a8fafa1e0fb46571
+sequence 16
+commit be26d35423d8e6ab40ec9e05334006c220ea537a
 
 entry album-icons {
     kind addon
@@ -23,7 +23,7 @@ entry album-icons {
 entry material-phone {
     kind skin
     name "Material phone"
-    version 3
+    version 4
     author "xo"
     paradise 1.0.0
     skin_language 1
@@ -44,7 +44,7 @@ entry material-phone {
     file icons/skip-back.svg 300 d277c8bb9018e15058544f67a378ce7040aadfd810aeb6197fb6ec170ec7e99595a21703f373506c6362d5f425fa550457c1655479ac3add58567f3d18136e74
     file icons/skip-forward.svg 298 c15926add684b01403078bbc527c0aa09fe2f463de6de1f8e5aaee7ef1a9daf59ba90232c4e40f50cb86c41fa07cee2a47751870b4e6fa2258180353077803f4
     file icons/x.svg 225 fab14f766a12b01b3e5da53247d375bd2377110e6639282f5cc365c2cc1bfd9ec66277db6eb9ee4c85f0e99325156668fffdc7b25728fe5dd2bd3a28c7081427
-    file skin.pss 62733 b9f54a2f733fb38f7fc80e81eb4e1bf90a6719a63e4405d9ef96dfd50088c1a87aea7b5ce4f47132d9b49072573220c98d58b48612427dfac4581bf2d67ef0e9
+    file skin.pss 62573 1dbceea80cbfa33bb467e5ece2b4a619da7feaff3a865e96ab4bcf8d43289d22edbdc54d9c70b96f7ba3cb198dbc20dbe6b02ba020e27aec489f72f6195715c6
 }
 
 entry playing-from {
