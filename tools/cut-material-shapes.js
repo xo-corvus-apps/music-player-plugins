@@ -16,8 +16,11 @@
 // a unit square, and written at 100 by 100.
 //
 // The shapes made, by their MaterialShapes names: square (Square), cookie9
-// (Cookie9Sided) and cookie12 (Cookie12Sided). Which key wears which is the
-// skin's, not this tool's.
+// (Cookie9Sided), cookie12 (Cookie12Sided) and sunny (Sunny). Which key wears
+// which is the skin's, not this tool's. Not MaterialShapes' are the squircle,
+// the squircle (a superellipse), squircle-soft, circle and rounded-square,
+// and cover, the cover's own, a squircle for now. With no names it makes the
+// ones the skin ships: square, cookie9 and cover.
 
 "use strict";
 
@@ -299,6 +302,29 @@ function svg(pts) {
     '"/>\n</svg>\n';
 }
 
+// A superellipse, |x|^n + |y|^n = 1 in the unit square, as points: n 2 is a
+// circle, 4 the squircle, more is squarer. Not from MaterialShapes; the iOS
+// continuous corner is near n 5. Written as a polygon of POINTS points,
+// each angle's point put on the curve, the first at the top.
+const SUPER_POINTS = 144;
+
+function superellipse(n) {
+  const pts = [];
+  let i;
+
+  for (i = 0; i < SUPER_POINTS; ++i) {
+    const t = -Math.PI / 2 + 2 * Math.PI * i / SUPER_POINTS;
+    const c = Math.cos(t);
+    const s = Math.sin(t);
+
+    pts.push({
+      x: 0.5 + 0.5 * Math.sign(c) * Math.pow(Math.abs(c), 2 / n),
+      y: 0.5 + 0.5 * Math.sign(s) * Math.pow(Math.abs(s), 2 / n),
+    });
+  }
+  return pts;
+}
+
 const R = (radius, smoothing) => ({ radius, smoothing: smoothing || 0 });
 // Matrix().rotateZ(-90f): (x, y) to (y, -x).
 const rotateNeg90 = (p) => ({ x: p.y, y: -p.x });
@@ -312,11 +338,27 @@ const shapes = {
   // MaterialShapes.Cookie12Sided: star(12, innerRadius .8, cornerRound50)
   // rotated by -90
   "cookie12": () => normalized(transformed(star(12, 1, 0.8, R(0.5)), rotateNeg90)),
+  // MaterialShapes.Sunny: star(8, innerRadius .8, cornerRound15)
+  "sunny": () => normalized(star(8, 1, 0.8, R(0.15))),
+  // The cover's shape, which now playing's cover and every mini player's
+  // wear from the one file shape-cover.svg: the squircle. A stand-in; to
+  // change it, change this line to another of these shapes.
+  "cover": () => superellipse(5),
+  // The squircle, n 5. squircle-soft and circle are the options a person can
+  // choose between; rounded-square is a rectangle with its corners round at
+  // 16% of the side.
+  "squircle": () => superellipse(5),
+  "squircle-soft": () => superellipse(3),
+  "circle": () => superellipse(2),
+  "rounded-square": () => normalized(rectangle(1, 1, R(0.16))),
 };
+
+// What is made when no name is given: the shapes the skin ships.
+const SHIPPED = ["square", "cookie9", "cover"];
 
 function main() {
   const out = process.argv[2];
-  const names = process.argv.length > 3 ? process.argv.slice(3) : Object.keys(shapes);
+  const names = process.argv.length > 3 ? process.argv.slice(3) : SHIPPED;
 
   if (!out) {
     console.error("usage: node tools/cut-material-shapes.js OUTDIR [name ...]");
@@ -328,7 +370,9 @@ function main() {
       console.error("no shape " + name + "; there are " + Object.keys(shapes).join(", "));
       process.exit(2);
     }
-    const pts = flattened(shapes[name]());
+    const made = shapes[name]();
+    // A rounded polygon is flattened; a superellipse already is points.
+    const pts = made[0].cubics ? flattened(made) : made;
 
     fs.writeFileSync(path.join(out, "shape-" + name + ".svg"), svg(pts));
     console.log("shape-" + name + ".svg: " + pts.length + " points");

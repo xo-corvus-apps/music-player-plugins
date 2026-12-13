@@ -123,7 +123,8 @@
 // graphics-shapes) by tools/cut-material-shapes.js. Which shape goes on which
 // key is xo's; the play key's is a stand-in, and no other key has one. Needs
 // code: a tile masked to a shape (the cover and the mini player's wear the
-// 12 sided cookie by `mask`, a stand-in; a tile or a row's thumbnail doesn't);
+// squircle in icons/shape-cover.svg by `mask`, one file for both, a stand-in;
+// a tile or a row's thumbnail doesn't);
 // a shape that morphs on a press and not steps (M17); a hit area that follows a shaped key
 // (a key's is its box). Not tried: the tray's top corners (nothing in the test
 // pages draws it).
@@ -257,6 +258,8 @@ $shape-s: 8;
 $shape-m: 12;
 $shape-l: 16;
 $shape-xl: 28;
+// The mini player's corner, and the queue's playing row's: the same.
+$mini-radius: $shape-m;
 // How far in from a list's sides a selected row's pill stands.
 $pill-in: 12;
 
@@ -561,9 +564,10 @@ now-playing {
     margin: $sp $pad;
     align: center top;
     radius: $shape-xl;
-    // Cut to a MaterialShapes cookie (12 sided), the corners as its
-    // fallback. A stand-in shape for xo to set.
-    mask: "icons/shape-cookie12.svg";
+    // Cut to the squircle, the corners as its fallback. The file is the
+    // mini player's too (tools/cut-material-shapes.js makes it). A stand-in
+    // shape for xo to set.
+    mask: "icons/shape-cover.svg";
   }
 
   playing-on {
@@ -1035,14 +1039,14 @@ queue list row:unplayable {
 }
 // The track playing in the queue: a container, the secondary container with
 // its ink, a pill 12 in from the list's sides (Material 3's selected item). Its
-// ends are extra large (28) and not full (36, a half circle), which would cut
-// across the cover's corners at its left; a stand-in. The margin insets the row's ground and everything in it, so
+// ends are the mini player's corner ($mini-radius, 12): extra large (28) came
+// too near the length and the cover; a stand-in. The margin insets the row's ground and everything in it, so
 // the padding and the length's margin give back the 12 and its words stay
 // where the other rows' are. The app's line at the row's left is gone.
 queue list row:current, library tracks row:current {
   margin: 0 $pill-in;
   padding: 0 0 0 ($pad - $pill-in);
-  radius: $shape-xl;
+  radius: $mini-radius;
   background: $scheme-secondary-container;
   color: $scheme-on-secondary-container;
 }
@@ -1110,6 +1114,8 @@ lyrics {
     color: $text;
     align: center;
     overflow: wrap 12;
+    // The ring round a musical break's note: 4 thick, as the bars are.
+    ring-width: $bar;
     lyric-bar {
       width: 3;
       background: $scheme-primary;
@@ -1201,7 +1207,7 @@ mini-player {
   height: 64;
   padding: 0 4 0 8;
   margin: 0 $float $float $float;
-  radius: $shape-m;
+  radius: $mini-radius;
   background: $bg;
   $bg: $panel;
   areas: "cover title add play next" fill / auto fill 44 44 44;
@@ -1210,7 +1216,7 @@ mini-player {
     width: ((window.width - 310) * 100);
     max-width: 48;
     radius: $shape-s;
-    mask: "icons/shape-cookie12.svg";
+    mask: "icons/shape-cover.svg";
     background: $key;
     color: $on-key;
     align: left center;
@@ -1301,7 +1307,7 @@ mini-player:station {
   }
 }
 mini-player::before {
-  radius: $shape-m;
+  radius: $mini-radius;
   background: $glass;
 }
 // The bars are drawn square, so they stand 4 in from the card's edge, where
