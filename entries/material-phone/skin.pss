@@ -81,7 +81,9 @@
 //   ::after, on the card's box (8 shorter than the cell) and over its image
 //   and words, as M3's; the cloud's badge moved to the cover's ::after for it.
 //   A stand-in.
-// - The play key, large, 16 (md.comp.extended-fab.container.shape). The plain
+// - The play key's ground is a shape from MaterialShapes (the cookie of nine
+//   sides, the square), not a corner; its box, the hit area, keeps the extended
+//   FAB's large corner, 16 (md.comp.extended-fab.container.shape). The plain
 //   keys (previous, next, add, the queue's, the header's, select mode's discs)
 //   are full, 50% (md.comp.icon-button.container.shape = full).
 // - The chips are small, 8 (md.comp.filter-chip); the search field, the pills
@@ -114,15 +116,17 @@
 //   one solid colour for the ground.
 // - Cover masks beyond a round rectangle (the plan's M16); a pill-shaped
 //   indicator on a view chip.
-// Not done: a key in a shape from Material's shape library (the cookies, a
-// sunny, a burst). The skin can draw one: a flattened outline as an SVG on the
-// key's ::before, filled in its colour, with the state layers as the same
-// outline on ::after. It isn't here because which shape goes on which key is
-// xo's, and the outlines have to be cut from the library's own vertices
-// (androidx graphics-shapes), not made up. Needs code: a cover or a tile
-// masked to such a shape (M16, a word for a mask); a shape that morphs on a
-// press (M17); a hit area that follows a shaped key (a key's is its box). Not
-// tried: the tray's top corners (nothing in the test pages draws it).
+// Done for one key: the play key wears a shape from Material's shape library
+// (see the play key's rule), a flattened outline as an SVG on its ::before,
+// filled in its colour, with the state layers as the same outline on ::after;
+// the outlines are cut from the library's own vertices (androidx
+// graphics-shapes) by tools/cut-material-shapes.js. Which shape goes on which
+// key is xo's; the play key's is a stand-in, and no other key has one. Needs
+// code: a cover or a tile masked to a shape (M16, a word for a mask; the cover
+// is a round rectangle, 28, and is as far as `radius` goes); a shape that
+// morphs on a press and not steps (M17); a hit area that follows a shaped key
+// (a key's is its box). Not tried: the tray's top corners (nothing in the test
+// pages draws it).
 //
 // Fixed under this skin, which it cannot change: which parts each page has and
 // the pages' order and moves; the header's 56 bar, its arrows and its centred
@@ -817,7 +821,7 @@ now-playing {
     min-height: 56;
     max-height: 56;
     radius: $shape-l;
-    background: $scheme-primary-container;
+    background: none;
     color: $scheme-on-primary-container;
     icon: "icons/play-filled.svg";
     icon-size: 28;
@@ -828,22 +832,49 @@ now-playing {
   play:waiting {
     icon: throbber;
   }
+  // The key's shape is one of Material Expressive's, MaterialShapes' nine-sided
+  // cookie while it's paused and its square while it plays, the other one
+  // while it's pressed, so a press shows what the key is about to become: the
+  // shape's outline as an SVG in the container's colour (icons/shape-*.svg,
+  // cut by tools/cut-material-shapes.js), 56 across in the key's box, with its
+  // state layers the same outline. The change of shape is a step, not a
+  // morph. The box stays the key's hit area. Stand-ins.
+  play::before, play::after {
+    width: 56;
+    height: 56;
+    anchor: play center;
+    icon-size: 56;
+  }
+  play::before {
+    icon: "icons/shape-cookie9.svg";
+    color: $scheme-primary-container;
+  }
   play::after {
-    radius: $shape-l;
+    icon: "icons/shape-cookie9.svg";
+    color: $scheme-on-primary-container 0%;
+  }
+  play:playing::before, play:pressed::before, play:playing::after,
+  play:pressed::after {
+    icon: "icons/shape-square.svg";
+  }
+  play:playing:pressed::before, play:playing:pressed::after {
+    icon: "icons/shape-cookie9.svg";
   }
   play:hover::after {
-    background: $hover-layer;
+    color: $hover-layer;
   }
   play:pressed::after {
-    background: $press-layer;
+    color: $press-layer;
   }
   play:focused::after {
-    background: $focus-layer;
+    color: $focus-layer;
   }
   // With nothing to play: the key in the quiet tones.
   play:disabled {
-    background: $track;
     color: $dim;
+  }
+  play:disabled::before {
+    color: $track;
   }
 }
 
