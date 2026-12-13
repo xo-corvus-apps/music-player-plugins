@@ -258,19 +258,18 @@ $shape-m: 12;
 $shape-l: 16;
 $shape-xl: 28;
 
-// The visualizers' bars, as paradise-phone's.
+// The visualizers' bars, paradise-phone's less its glow and its shadow: flat,
+// with the corners turning as one outline (xo, GlitchTip 167). The flow's
+// numbers are stand-ins: a corner's radius is half a bar's width, so a bar
+// alone is round on top and a valley's two sides just meet; a difference in
+// height of half a bar's width or more turns the whole way, less turns by
+// that share, as round as the step allows.
 $bars-end: $bar;
 $bars-tip: 3;
 $bars-tip-strength: 50%;
-$bars-blur: 2;
-$bars-zoom-strength: 6%;
-$bars-shadow-x: 3;
-$bars-shadow-y: 3;
-$bars-shadow-blur: 5;
-$bars-shadow-darker: 40%;
-$bars-shadow-alpha: 90%;
+$bars-flow: 50%;
+$bars-flow-blend: 50%;
 $bars-light-opacity: 100%;
-$mini-shadow-alpha: 20%;
 $mini-viz: 25%;
 
 $float: 16;
@@ -856,8 +855,7 @@ now-playing visualizer {
   tip: $bars-tip $bars-tip-strength;
   gap: 0;
   color: $scheme-primary;
-  bars-shadow: $bars-shadow-x $bars-shadow-y $bars-shadow-blur
-    $bars-shadow-darker $bars-shadow-alpha;
+  flow: $bars-flow $bars-flow-blend;
   opacity: $bars-light-opacity;
   landscape {
     width: (seek.width - 14);
@@ -868,10 +866,6 @@ now-playing visualizer {
 @dark {
   now-playing visualizer {
     opacity: 80%;
-    bars-shadow: none;
-    blur: $bars-blur;
-    zoom-blur: 8 8% $bars-zoom-strength;
-    zoom-center: 0 400%;
   }
 }
 
@@ -1268,21 +1262,12 @@ mini-player visualizer {
   color: $scheme-primary;
   opacity: $mini-viz;
   rate: 30;
-  bars-shadow: $bars-shadow-x $bars-shadow-y $bars-shadow-blur
-    $bars-shadow-darker $mini-shadow-alpha;
+  flow: $bars-flow $bars-flow-blend;
   landscape {
     anchor: mini-player bottom;
     height: (window.height + 48 - 300 * text-scale);
     max-height: (64 - $sp);
     visualizer: bars 48;
-  }
-}
-@dark {
-  mini-player visualizer {
-    bars-shadow: none;
-    blur: $bars-blur;
-    zoom-blur: 8 8% $bars-zoom-strength;
-    zoom-center: 0 400%;
   }
 }
 library mini-player cover, library mini-player title {
