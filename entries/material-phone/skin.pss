@@ -107,8 +107,6 @@
 // - A selected list item as a pill inset from the sides: a row's ground is
 //   edge to edge; it would need `margin` on a row to count, or a size on a
 //   row's ::before that can follow the row's width.
-// - A bottom sheet's drag handle: a page-level ::after doesn't draw; a
-//   `handle` piece on `queue`.
 // - Tonal container roles from the app: `$scheme-surface-container-low`,
 //   `-container`, `-high`, `-highest` (and `-lowest`), and `$scheme-outline-
 //   variant`, so the tones are the scheme's own and not the primary laid over.
@@ -875,8 +873,9 @@ now-playing visualizer {
 
 // The queue, a bottom sheet over now playing: the surface with the lowest
 // tone laid over it (surface-container-low), no haze and no dimming of its
-// own, its top corners extra large (28). (Its drag handle, 32 by 4, a page's
-// ::after anchored to its top, doesn't draw: the layer is left out.)
+// own, its top corners extra large (28), and its drag handle (md.comp.sheet.
+// bottom.docked.drag-handle: on-surface-variant at 40%), 36 by 4, 6 from the
+// top. All stand-ins.
 queue {
   background: $bg;
   radius-top: $shape-xl;
@@ -931,6 +930,14 @@ queue {
     color: $dim;
     padding: 10 $pad 14 $pad;
     margin: 0;
+  }
+  handle {
+    anchor: top center;
+    margin: 6 0 0 0;
+    width: 36;
+    height: 4;
+    radius: 2;
+    background: $scheme-on-surface-variant 40%;
   }
 }
 // The sheet's tone, under everything else on it. A page's layers are not drawn
