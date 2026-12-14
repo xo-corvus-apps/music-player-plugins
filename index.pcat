@@ -1,6 +1,6 @@
 paradise_index 2
-sequence 24
-commit 9d649d7ce36c9cab946470278c4ef41f0424763a
+sequence 25
+commit 574a1054f52ed1c6e56e04c33d31ac8a3e614357
 
 entry album-icons {
     kind addon
@@ -23,10 +23,10 @@ entry album-icons {
 entry material-phone {
     kind skin
     name "Material phone"
-    version 15
+    version 16
     author "xo"
     paradise 0.0.1
-    skin_language 5
+    skin_language 6
     file banner.png 106532 433a2a9edfb4dae4e58be071ca0fa0a1c62bc9d0784f2c1029f104abdb6e4d91d45dd90fa94f1b18b0b689251b3046912f242b14e28cba1e9112bbf97d05e4ff
     file fonts/OFL.txt 4488 c40a97c9e4bdec68dc821ad187dd87aafd89c60177ea11dcfa41a784d6202f1b1b3dd5b3f4cbbfde77feb109568d6ed444e882c23176c95222a6c472ce4f67b8
     file fonts/roboto-flex-black.ttf 97864 6df4db35d09352a84945867ec3c80f65793a606461ec252df971b46a7f86cf04c6b3ffbb3192da08714cbf0be220b2423a986c499b36cdc61810ab1cccba3412
@@ -49,7 +49,7 @@ entry material-phone {
     file icons/skip-back.svg 300 d277c8bb9018e15058544f67a378ce7040aadfd810aeb6197fb6ec170ec7e99595a21703f373506c6362d5f425fa550457c1655479ac3add58567f3d18136e74
     file icons/skip-forward.svg 298 c15926add684b01403078bbc527c0aa09fe2f463de6de1f8e5aaee7ef1a9daf59ba90232c4e40f50cb86c41fa07cee2a47751870b4e6fa2258180353077803f4
     file icons/x.svg 225 fab14f766a12b01b3e5da53247d375bd2377110e6639282f5cc365c2cc1bfd9ec66277db6eb9ee4c85f0e99325156668fffdc7b25728fe5dd2bd3a28c7081427
-    file skin.pss 67304 978f1dd7b7a0e201c31439f9f11d79f3030c50d3362a29f7afb18f75ddebd45c94f39d7d9cca8cfb49dcf32816c872a06ccd0a4201173b6bdd11b3de395f8843
+    file skin.pss 74848 a19256c700fa265973826be58c0064fc2a4343686c70b709f7567e679fdbb308885c4434f7d461e30c4a281833782c30bc42094ea4e495aa27dd1e05d9c236c0
 }
 
 entry playing-from {
