@@ -158,7 +158,7 @@
   cover-colors: scheme;
   // The app's own pages, its menus and sheets, in the Material family too.
   standard-look: material;
-  language: 4;
+  language: 5;
 }
 
 // Roboto Flex, four cuts made from the variable font by
