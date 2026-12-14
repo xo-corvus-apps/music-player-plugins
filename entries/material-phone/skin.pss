@@ -744,7 +744,7 @@ now-playing {
     fill:playing {
       height: 8;
       wave: 4 40;
-      wave-speed: 30;
+      wave-speed: 20;
       wave-ease: 250;
     }
     knob {
