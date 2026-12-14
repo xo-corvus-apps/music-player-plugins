@@ -42,7 +42,7 @@
 //   Play filled (the primary and its ink), the rest tonal (the secondary
 //   container) (md.comp.button).
 // - The transport: previous and next tonal round icon buttons 52 at most, add
-//   and the queue's key plain; play an extended FAB's shape, 56 high, 64 to 96
+//   and the queue's key plain; play an extended FAB's shape, 72 high, 72 to 96
 //   wide, the primary container, large corner (md.comp.extended-fab); shuffle,
 //   repeat and more icon toggle buttons, 40 round, outlined off and the
 //   primary container on (md.comp.icon-button).
@@ -85,7 +85,7 @@
 //   and words, as M3's; the cloud's badge moved to the cover's ::after for it.
 //   A stand-in.
 // - The play key's ground is a shape from MaterialShapes (the cookie of nine
-//   sides, the square), not a corner; its box, the hit area, keeps the extended
+//   sides), not a corner; its box, the hit area, keeps the extended
 //   FAB's large corner, 16 (md.comp.extended-fab.container.shape). The plain
 //   keys (previous, next, add, the queue's, the header's, select mode's discs)
 //   are full, 50% (md.comp.icon-button.container.shape = full).
@@ -453,6 +453,8 @@ now-playing {
     $room: (now-playing.width - window.height - 8);
     $key: (40 + ($room - 212) / 8);
     $key-play: (52 + ($room - 212) / 4);
+    $play-h: 56;
+    $play-icon: 28;
     $key-gap: 0;
     $key-margin: 0;
     areas:
@@ -556,6 +558,10 @@ now-playing {
 
   $key: (44 + (window.width - 240) / 15);
   $key-play: (56 + (window.width - 240) / 6);
+  // The play key's height, 72 upright (a stand-in); 56 turned, where the page
+  // has no room for more.
+  $play-h: 72;
+  $play-icon: 32;
   $key-gap: ((window.width - 240) / 10);
   $key-margin: (2 + (window.width - 240) / 12);
 
@@ -830,21 +836,22 @@ now-playing {
   add:focused, button:focused {
     background: $focus-layer;
   }
-  // Play, an extended FAB's shape without its label: 56 high, wider than it
-  // is tall (the key's width plus 20, 64 to 96), a large corner (16), the
-  // primary container with its ink. A state layer over it.
+  // Play, an extended FAB's shape without its label: 72 high upright (a stand-in,
+  // bigger than M3's 56; 56 turned), wider than it is tall (the key's width plus 20, 72
+  // to 96), a large corner (16), the primary container with its ink. A state
+  // layer over it.
   play {
     width: ($key-play + 20);
-    height: 56;
-    min-width: 64;
+    height: $play-h;
+    min-width: (max(64, $play-h));
     max-width: 96;
-    min-height: 56;
-    max-height: 56;
+    min-height: $play-h;
+    max-height: $play-h;
     radius: $shape-l;
     background: none;
     color: $scheme-on-primary-container;
     icon: "icons/play-filled.svg";
-    icon-size: 28;
+    icon-size: $play-icon;
   }
   play:playing {
     icon: "icons/pause-filled.svg";
@@ -853,17 +860,17 @@ now-playing {
     icon: throbber;
   }
   // The key's shape is one of Material Expressive's, MaterialShapes' nine-sided
-  // cookie while it's paused and its square while it plays, the other one
-  // while it's pressed, so a press shows what the key is about to become: the
-  // shape's outline as an SVG in the container's colour (icons/shape-*.svg,
-  // cut by tools/cut-material-shapes.js), 56 across in the key's box, with its
-  // state layers the same outline. The change of shape is a step, not a
-  // morph. The box stays the key's hit area. Stand-ins.
+  // cookie, in every state, playing, paused and pressed (Material allows a
+  // play and pause key to change shape but doesn't ask for it; xo asked for
+  // the cookie to stay): the shape's outline as an SVG in the container's
+  // colour (icons/shape-cookie9.svg, cut by tools/cut-material-shapes.js), 72
+  // across in the key's box, with its state layers the same outline. The box
+  // stays the key's hit area. Stand-ins.
   play::before, play::after {
-    width: 56;
-    height: 56;
+    width: $play-h;
+    height: $play-h;
     anchor: play center;
-    icon-size: 56;
+    icon-size: $play-h;
   }
   play::before {
     icon: "icons/shape-cookie9.svg";
@@ -872,13 +879,6 @@ now-playing {
   play::after {
     icon: "icons/shape-cookie9.svg";
     color: $scheme-on-primary-container 0%;
-  }
-  play:playing::before, play:pressed::before, play:playing::after,
-  play:pressed::after {
-    icon: "icons/shape-square.svg";
-  }
-  play:playing:pressed::before, play:playing:pressed::after {
-    icon: "icons/shape-cookie9.svg";
   }
   play:hover::after {
     color: $hover-layer;
