@@ -1218,8 +1218,10 @@ queue list row, library tracks row, now-playing list row {
     size: 56;
     radius: $shape-s;
     align: left center;
-    background: $key;
-    color: $on-key;
+    // $key and $on-key by their roles: now playing has a $key of its own, a
+    // number, which the panel's rows would read.
+    background: $scheme-secondary-container;
+    color: $scheme-on-secondary-container;
   }
   more {
     color: $dim;
