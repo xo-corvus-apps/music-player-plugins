@@ -429,6 +429,16 @@ sleep-more {
 
 // ---------------------------------------------------------------- now playing
 
+// The large layout's numbers, paradise-phone's (stand-ins): the cover, the room
+// round it, the queue panel's width, 1 where the window has the room for the
+// panel (1000 wide) and else 0, and what the song gives up of its right to the
+// panel, its width and a gap.
+$np-cover: 256;
+$np-pad: 24;
+$np-panel-w: 360;
+$np-fits: (min(1, max(0, window.width - 999)));
+$np-reserve: (queue-open * ($np-panel-w + $np-pad));
+
 // The page on the surface, plain: no haze, no blur (Material 3 uses neither).
 // Arranged as paradise-phone's areas are: a large cover over the song, the
 // seek bar, the time, where it comes from and the keys. See paradise-phone
@@ -506,6 +516,90 @@ now-playing {
     transport {
       margin: $sp 8 0 0;
       min-width: 212;
+    }
+  }
+
+  // The large layout, a tablet's (xo, GlitchTip 156: "for large mobile
+  // devices such as large tablets, I think it would also be a good fit
+  // there"): the app moves `big` to 1 when the window's shorter side is 600 or
+  // more, in either turn, and this is that layout as paradise-phone has it:
+  // the cover 256 at the bottom left on a chin along the foot, the song, the
+  // seek bar and the keys left aligned beside it, the queue as a panel at the
+  // right where the window is 1000 wide. The look is this skin's: the cover's
+  // squircle, the tonal surfaces, the seek wave, the cookie key. The
+  // numbers are paradise-phone's, stand-ins. The upright layout is the base
+  // here, as upright-from puts a tablet's window in it in either turn, so
+  // the landscape block above never meets this one.
+  large {
+    $key: 48;
+    $key-play: 68;
+    $key-gap: 6;
+    $key-margin: 0;
+    areas:
+      "header        header        header        header        header        header"       ($header-h)
+      "station-name  station-name  station-name  station-name  station-name  station-name" auto
+      "playing-on    playing-on    playing-on    playing-on    playing-on    playing-on"   auto
+      ".             .             .             .             .             ."            fill
+      ".             cover         .             nothing       .             ."            auto
+      ".             cover         .             info          .             ."            auto
+      ".             cover         .             seek          .             ."            48
+      ".             cover         .             time          .             ."            auto
+      ".             cover         .             source        .             ."            auto
+      ".             cover         .             transport     .             ."            auto
+      "foot          foot          foot          foot          foot          foot"         auto
+      / ($np-pad) ($np-cover) ($np-pad) fill ($np-reserve) ($np-pad);
+    cover {
+      margin: 0;
+      max-width: $np-cover;
+      min-height: 0;
+      give-way: 0;
+      align: left bottom;
+    }
+    nothing {
+      margin: 0;
+      areas:
+        "words"        auto
+        "play-all"     (23 + $label.line)
+        "shuffle-all"  (23 + $label.line);
+      words {
+        align: left top;
+        margin: 0 0 8 0;
+      }
+    }
+    info {
+      margin: 0 0 4 0;
+      min-height: 116;
+    }
+    seek {
+      margin: 0;
+    }
+    transport {
+      margin: 0;
+    }
+    time {
+      padding: 0;
+      margin: 4 7 0 7;
+    }
+    time:station {
+      margin: 4 7 0 0;
+    }
+    total {
+      padding: 0 16 8 24;
+    }
+    source {
+      margin: ($small.line - 39) 0 8 0;
+      align: left center;
+    }
+    foot {
+      height: $np-pad;
+      min-height: 0;
+      max-height: $np-pad;
+    }
+    // The queue's key in the keys' row is the panel's key where the panel
+    // fits, and the sheet's where it doesn't.
+    button {
+      width: ($key * 0.88 * (1 - $np-fits));
+      min-width: 0;
     }
   }
 
@@ -931,6 +1025,104 @@ now-playing visualizer {
     opacity: 80%;
   }
 }
+// The large layout has no room under the keys for it, as paradise-phone has
+// it: the chin covers it. A stand-in.
+now-playing visualizer {
+  large {
+    max-height: 0;
+  }
+}
+
+// The large layout's parts, paradise-phone's in Material's tones (stand-ins).
+// Material has no haze on its pages, but the tiles are turned over from one
+// (the app picks the covers; with too few different ones it draws nothing), so
+// the tiles part has a haze of its own, the page's size, and a scrim over it,
+// the page's surface at 80%, so what is on the page stays readable and the
+// covers show at a fifth. A part with a haze takes the scheme's haze form for
+// its colours unless it says haze-accent: none, which the scrim does. Under
+// Balanced and Fast there are no tiles and the scrim is over the haze alone,
+// a faint tint of the cover. The tiles are the page's whole room under every
+// other part, and no room at all in the small layout, as `big` says.
+now-playing tiles {
+  anchor: top left;
+  width: (now-playing.width);
+  height: (now-playing.height * min(1, big * 100));
+  background: haze;
+  haze: saturation 15 value 30 calm 70;
+  haze-accent: none;
+}
+now-playing tiles::after {
+  background: $bg 80%;
+  haze-accent: none;
+}
+@dark {
+  now-playing tiles {
+    haze: saturation 20 value -25 calm -70;
+  }
+  // The dark haze is dim, so the scrim is thinner, or the covers vanish.
+  now-playing tiles::after {
+    background: $bg 60%;
+  }
+}
+
+// The chin: the strip's ground under the cover, the song and the keys, the
+// height of the cover with $np-pad over and under it and the foot's, along
+// the foot of the window, below it at big 0 and coming up as it goes to 1.
+// The surface with a tone over it (elevation as tone, above).
+now-playing chin {
+  anchor: bottom;
+  height: ((cover.height + 2 * $np-pad) * min(1, big * 100));
+  margin: 0 0 (0 - (cover.height + 2 * $np-pad) * (1 - big)) 0;
+  background: $bg;
+}
+now-playing chin::before {
+  background: $tone;
+}
+
+// The key after the keys' row that puts the queue panel away and brings it
+// back: a tonal icon button as previous and next are, the list's mark in it;
+// nothing where the window has no room for the panel.
+now-playing queue-key {
+  anchor: next center left;
+  margin: 0 0 0 (next.width + $key-gap);
+  size: (40 * big * $np-fits);
+  radius: 50%;
+  background: $scheme-secondary-container;
+  color: $scheme-on-secondary-container;
+  icon: "icons/list.svg";
+  icon-size: 20;
+  align: center;
+}
+now-playing queue-key::after {
+  radius: 50%;
+}
+now-playing queue-key:hover::after {
+  background: $hover-layer;
+}
+now-playing queue-key:pressed::after {
+  background: $press-layer;
+}
+now-playing queue-key:focused::after {
+  background: $focus-layer;
+}
+
+// The queue panel, the page's own list with the rows the queue has: at the
+// bottom right over the chin's end, as tall as the window leaves up to 520, a
+// tonal surface (the queue sheet's tone) with the large corner (16), sliding in
+// from the window's right edge as queue-open goes to 1.
+now-playing list {
+  anchor: bottom right;
+  width: ($np-panel-w * min(1, queue-open * 100));
+  height: (min(520, window.height - $header-h - 3 * $np-pad));
+  margin: 0 ($np-pad - ($np-panel-w + $np-pad) * (1 - queue-open)) $np-pad 0;
+  background: $bg;
+  radius: $shape-l;
+  fade-foot: 8;
+}
+now-playing list::before {
+  background: $tone-low;
+  radius: $shape-l;
+}
 
 // ---------------------------------------------------------------- queue
 
@@ -1016,7 +1208,7 @@ queue list, library tree, library tracks {
 // A two-line list item with a leading image: 72 high, the image 56 square on
 // the small corner (8), 16 from the edge and 16 from the words, as Material
 // 3's list item is.
-queue list row, library tracks row {
+queue list row, library tracks row, now-playing list row {
   height: 72;
   min-height: (22 + $body.line + $small.line);
   areas:
@@ -1030,8 +1222,10 @@ queue list row, library tracks row {
     size: 56;
     radius: $shape-s;
     align: left center;
-    background: $key;
-    color: $on-key;
+    // $key and $on-key by their roles: now playing has a $key of its own, a
+    // number, which the panel's rows would read.
+    background: $scheme-secondary-container;
+    color: $scheme-on-secondary-container;
   }
   more {
     color: $dim;
@@ -1054,7 +1248,7 @@ queue list row, library tracks row {
     align: right center;
   }
 }
-queue list row:unplayable {
+queue list row:unplayable, now-playing list row:unplayable {
   color: $dim;
 }
 // The track playing in the queue: a container, the secondary container with
@@ -1067,22 +1261,27 @@ queue list row:unplayable {
 // and bottom (the row is 72 and the cover 56: 8), and the length $pill-pad in
 // from its right. The other rows start their cover and end their length
 // $pill-in + $pill-pad in, so the columns don't move as the playing row does.
-queue list row:current, library tracks row:current {
+queue list row:current, library tracks row:current,
+now-playing list row:current {
   margin: 0 $pill-in;
   padding: 0 0 0 $pill-pad;
   radius: $mini-radius;
   background: $scheme-secondary-container;
   color: $scheme-on-secondary-container;
 }
-queue list row:current length, library tracks row:current length {
+queue list row:current length, library tracks row:current length,
+now-playing list row:current length {
   margin: 0 $pill-pad 0 0;
 }
-queue list row:current::before, library tracks row:current::before {
+queue list row:current::before, library tracks row:current::before,
+now-playing list row:current::before {
   background: none;
 }
 queue list row:current artist, queue list row:current length,
 queue list row:current more, library tracks row:current artist,
-library tracks row:current length, library tracks row:current more {
+library tracks row:current length, library tracks row:current more,
+now-playing list row:current artist, now-playing list row:current length,
+now-playing list row:current more {
   color: $scheme-on-secondary-container;
 }
 
