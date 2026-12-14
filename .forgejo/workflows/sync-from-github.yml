@@ -1,0 +1,38 @@
+name: sync-from-github
+# Keeps this repo's main level with the public GitHub repo. Fast-forward only:
+# if this side has commits GitHub lacks, it stops and says so.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: branch to update here
+        default: main
+concurrency:
+  group: sync-from-github
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: linux
+    env:
+      SOURCE: https://github.com/xo-corvus-apps/music-player-plugins.git
+      TARGET_BRANCH: ${{ inputs.target_branch || vars.SYNC_TARGET_BRANCH || 'main' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fast-forward from GitHub
+        run: |
+          git fetch --no-tags "$SOURCE" main
+          new=$(git rev-parse FETCH_HEAD)
+          if git rev-parse -q --verify "refs/remotes/origin/$TARGET_BRANCH" >/dev/null; then
+            old=$(git rev-parse "refs/remotes/origin/$TARGET_BRANCH")
+            if [ "$old" = "$new" ]; then echo "already at $new"; exit 0; fi
+            if ! git merge-base --is-ancestor "$old" "$new"; then
+              echo "origin/$TARGET_BRANCH ($old) is not an ancestor of GitHub main ($new). Not pushing."
+              exit 1
+            fi
+          fi
+          git push origin "$new:refs/heads/$TARGET_BRANCH"
+          echo "$TARGET_BRANCH is now $new"
