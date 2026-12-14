@@ -265,6 +265,10 @@ $shape-xl: 28;
 $mini-radius: $shape-m;
 // How far in from a list's sides a selected row's pill stands.
 $pill-in: 12;
+// How far in from a pill's edge its cover and its length stand: the room the
+// cover has above and below it in a 72 row. A stand-in (xo asked for the same
+// margin all round the art; 8 is that margin already at its top).
+$pill-pad: 8;
 
 // The visualizers' bars, paradise-phone's less its glow and its shadow: flat,
 // one flat colour to the top, with no tip fade (xo, build 1022), with the
@@ -1017,7 +1021,7 @@ queue list row, library tracks row {
     "cover  .  artist  more  length"  auto
     "cover  .  .       more  length"  fill
     / 56 16 fill ($more-w) ($length-w);
-  padding: 0 0 0 $pad;
+  padding: 0 0 0 ($pill-in + $pill-pad);
   cover {
     size: 56;
     radius: $shape-s;
@@ -1042,7 +1046,7 @@ queue list row, library tracks row {
   length {
     font: $small;
     color: $dim;
-    margin: 0 $pad 0 0;
+    margin: 0 ($pill-in + $pill-pad) 0 0;
     align: right center;
   }
 }
@@ -1055,15 +1059,19 @@ queue list row:unplayable {
 // too near the length and the cover; a stand-in. The margin insets the row's ground and everything in it, so
 // the padding and the length's margin give back the 12 and its words stay
 // where the other rows' are. The app's line at the row's left is gone.
+// The cover stands $pill-pad in from the pill's left, as it does from its top
+// and bottom (the row is 72 and the cover 56: 8), and the length $pill-pad in
+// from its right. The other rows start their cover and end their length
+// $pill-in + $pill-pad in, so the columns don't move as the playing row does.
 queue list row:current, library tracks row:current {
   margin: 0 $pill-in;
-  padding: 0 0 0 ($pad - $pill-in);
+  padding: 0 0 0 $pill-pad;
   radius: $mini-radius;
   background: $scheme-secondary-container;
   color: $scheme-on-secondary-container;
 }
 queue list row:current length, library tracks row:current length {
-  margin: 0 ($pad - $pill-in) 0 0;
+  margin: 0 $pill-pad 0 0;
 }
 queue list row:current::before, library tracks row:current::before {
   background: none;
