@@ -272,8 +272,9 @@ $pill-in: 12;
 // numbers are stand-ins: a corner's radius is half a bar's width, so a bar
 // alone is round on top and a valley's two sides just meet; a difference in
 // height of half a bar's width or more turns the whole way, less turns by
-// that share, as round as the step allows.
-$bars-end: $bar;
+// that share, as round as the step allows. No taper, half the bars the skin
+// had, 70% of the height, a fall twice as slow (xo, GlitchTip 172).
+$bars-reach: 70%;
 $bars-flow: 50%;
 $bars-flow-blend: 50%;
 $bars-light-opacity: 100%;
@@ -902,9 +903,11 @@ now-playing visualizer {
   max-height: (4 * play.height);
   margin: 0 0 (now-playing.bottom - window.height)
     (max(0, $side + $pad) - now-playing.left);
-  visualizer: bars 64;
+  visualizer: bars 32;
   order: sweep;
-  taper: $bars-end round;
+  taper: none;
+  reach: $bars-reach;
+  fall: 900;
   gap: 0;
   color: $scheme-primary;
   flow: $bars-flow $bars-flow-blend;
@@ -1324,9 +1327,11 @@ mini-player::before {
 mini-player visualizer {
   anchor: mini-player;
   margin: 4;
-  visualizer: bars 80;
+  visualizer: bars 40;
   order: sweep;
-  taper: $bars-end round;
+  taper: none;
+  reach: $bars-reach;
+  fall: 900;
   gap: 0;
   color: $scheme-primary;
   opacity: $mini-viz;
@@ -1336,7 +1341,7 @@ mini-player visualizer {
     anchor: mini-player bottom;
     height: (window.height + 48 - 300 * text-scale);
     max-height: (64 - $sp);
-    visualizer: bars 48;
+    visualizer: bars 24;
   }
 }
 library mini-player cover, library mini-player title {
