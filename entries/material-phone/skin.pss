@@ -158,7 +158,7 @@
   cover-colors: scheme;
   // The app's own pages, its menus and sheets, in the Material family too.
   standard-look: material;
-  language: 5;
+  language: 6;
 }
 
 // Roboto Flex, four cuts made from the variable font by
@@ -271,16 +271,20 @@ $pill-in: 12;
 $pill-pad: 8;
 
 // The visualizers' bars, paradise-phone's less its glow and its shadow: flat,
-// one flat colour to the top, with no tip fade (xo, build 1022), with the
-// corners turning as one outline (xo, GlitchTip 167). The flow's
-// numbers are stand-ins: a corner's radius is half a bar's width, so a bar
-// alone is round on top and a valley's two sides just meet; a difference in
-// height of half a bar's width or more turns the whole way, less turns by
-// that share, as round as the step allows. No taper, half the bars the skin
-// had, 70% of the height, a fall twice as slow (xo, GlitchTip 172).
+// one flat colour to the top, with no tip fade (xo, build 1022). Each bar is
+// a capsule of its own, round at both ends, not flowing into the next, in the
+// colour of the seek bar's track (xo, 2026-12-14). Each is as wide as the bars
+// were (a 32nd of the part, a 40th in the mini player) with half that between
+// them, so 21 of them fill the part where 32 did, 27 where 40 did (a
+// stand-in for "half as many bars again"), and 16 where the mini player's
+// landscape 24 did. The gap is a percent of the part's width: 100 over 3 times
+// the count less 1. A bar is never shorter than it is wide, a dot in silence.
+// No taper, 70% of the height, a fall twice as slow (xo, GlitchTip 172).
 $bars-reach: 70%;
-$bars-flow: 50%;
-$bars-flow-blend: 50%;
+$bars-color: $scheme-secondary-container;
+$bars-gap: 1.6129%;
+$mini-gap: 1.25%;
+$mini-gap-landscape: 2.1277%;
 $bars-light-opacity: 100%;
 $mini-viz: 25%;
 
@@ -907,14 +911,14 @@ now-playing visualizer {
   max-height: (4 * play.height);
   margin: 0 0 (now-playing.bottom - window.height)
     (max(0, $side + $pad) - now-playing.left);
-  visualizer: bars 32;
+  visualizer: bars 21;
   order: sweep;
   taper: none;
   reach: $bars-reach;
   fall: 900;
-  gap: 0;
-  color: $scheme-primary;
-  flow: $bars-flow $bars-flow-blend;
+  gap: $bars-gap;
+  cap: round;
+  color: $bars-color;
   opacity: $bars-light-opacity;
   landscape {
     width: (seek.width - 14);
@@ -1335,21 +1339,22 @@ mini-player::before {
 mini-player visualizer {
   anchor: mini-player;
   margin: 4;
-  visualizer: bars 40;
+  visualizer: bars 27;
   order: sweep;
   taper: none;
   reach: $bars-reach;
   fall: 900;
-  gap: 0;
-  color: $scheme-primary;
+  gap: $mini-gap;
+  cap: round;
+  color: $bars-color;
   opacity: $mini-viz;
   rate: 30;
-  flow: $bars-flow $bars-flow-blend;
   landscape {
     anchor: mini-player bottom;
     height: (window.height + 48 - 300 * text-scale);
     max-height: (64 - $sp);
-    visualizer: bars 24;
+    visualizer: bars 16;
+    gap: $mini-gap-landscape;
   }
 }
 library mini-player cover, library mini-player title {
